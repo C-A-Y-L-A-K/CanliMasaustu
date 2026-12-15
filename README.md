@@ -24,10 +24,10 @@ Boşta kal → ekran yumuşakça bulanıklaşıp saate dönüşsün.
 
 | | Özellik | Ne yapar? |
 |---|---|---|
-| 🎯 | **Gizli alanlar** | Masaüstünde istediğin bir yeri (dikdörtgen, daire, serbest çizim ya da çokgen — ör. duvar kağıdındaki bir kalenin silüeti) seçersin. O alana tıklayınca bir panel açılır. Alanlar **tamamen görünmezdir**: simgeleri engellemez, varlıkları belli olmaz. |
+| 🎯 | **Gizli alanlar** | Masaüstünde istediğin bir yeri (dikdörtgen, daire, serbest çizim ya da çokgen — ör. duvar kağıdındaki bir şeklin silüeti) seçersin. O alana tıklayınca bir panel açılır. Alanlar **tamamen görünmezdir**: simgeleri engellemez, varlıkları belli olmaz. |
 | 🔒 | **Gizli cep** | İçine bıraktığın dosya ve klasörler masaüstünden kaybolur; dışarı sürükleyerek geri alırsın. |
 | 🛡️ | **Şifreli kasa** | Dosyaları **AES‑256** ile şifreleyip saklar (anahtar şifreden PBKDF2 ile türetilir, şifre hiçbir yerde saklanmaz). Dosya adları bile şifrelidir. 5 dakika işlem yapılmazsa kendiliğinden kilitlenir. |
-| 🗂️ | **Yan şerit** (Opera GX tarzı) | Ekranın kenarında ince bir tutamak. Fareyi götürünce simge şeridi açılır: **Pinler**, **Yapılacaklar**, **Notlar** ve **Müzik**. Sağ, sol ya da üst kenara sürükleyip taşıyabilirsin. |
+| 🗂️ | **Yan şerit** | Ekranın kenarında ince bir tutamak. Fareyi götürünce simge şeridi açılır: **Pinler**, **Yapılacaklar**, **Notlar** ve **Müzik**. Sağ, sol ya da üst kenara sürükleyip taşıyabilirsin. |
 | 🎵 | **Müzik** | **YouTube Music** panelin içinde çalar; **Spotify** ise bilgisayardaki Spotify uygulamasını yönetir (oynat/duraklat, şarkı geçişi, uygulamaya özel ses). Müzik çalarken duvar kağıdı videosunun sesi otomatik kısılır. |
 | 📁 | **Klasör kısayolları** | Bir alana tıklayınca sık kullandığın klasörler kutucuklar halinde açılır. |
 | 🎮 | **Oyun başlatıcı** | Steam ve Epic Games'te yüklü oyunlarını kapak resimleriyle listeler, tek tıkla başlatır. Yeni yüklenen oyunları kendiliğinden bulur. |
@@ -35,7 +35,7 @@ Boşta kal → ekran yumuşakça bulanıklaşıp saate dönüşsün.
 | 🌙 | **Ekran koruyucu** | Boşta kalınca görüntü yavaşça bulanıklaşır, büyük bir saat ve tarih belirir. Fareyi oynatınca bulanıklık yumuşakça açılır. Tam ekran oyun/video açıkken devreye girmez. |
 | 🎨 | **Temalar** | 8 hazır tema (6 koyu, 2 açık) ve ayarlanabilir panel opaklığı. Tema anında, yeniden başlatmadan uygulanır. |
 
-Bunların yanında: animasyonlu paneller, "Masaüstünü göster" (Win+D) ile birlikte görünür kalan masaüstü bileşenleri, temaya uyan tepsi menüsü ve Windows ile otomatik başlama.
+Bunların yanında: animasyonlu paneller, temaya uyan tepsi menüsü ve Windows ile otomatik başlama.
 
 ## 📸 Ekran görüntüleri
 
@@ -92,14 +92,14 @@ Ayarları daha sonra **saatin yanındaki simgeye sağ tıklayıp → Ayarlar** i
 ## 🔐 Gizlilik ve güvenlik
 
 - Tüm veriler bilgisayarında, `%LOCALAPPDATA%\CanliMasaustu` klasöründe tutulur. Hiçbir şey sunucuya gönderilmez.
-- **Şifreli kasa:** Dosyalar AES‑256 (CBC) ile şifrelenir ve HMAC‑SHA256 ile kurcalanmaya karşı korunur. Anahtar, şifreden PBKDF2‑SHA256 (200.000 tur) ile türetilir. **Şifreyi unutursan kasadaki dosyalar kurtarılamaz.**
+- **Şifreli kasa:** Dosyalar AES‑256 (CBC) ile şifrelenir ve HMAC‑SHA256 ile kurcalanmaya karşı korunur. Anahtar, şifreden PBKDF2‑SHA256 (200.000 tur) ile türetilir. **DİKKAT: Şifreyi unutursan kasadaki dosyalar kurtarılamaz.**
 - **Gizli cep şifreli değildir.** Dosyaları gizli bir klasöre taşır; önemli dosyalar için kasayı kullan.
 - Kasaya atılan bir dosyanın aslı normal yolla silinir. Özel kurtarma araçları diskten geri getirebilir.
 
 ## 🎵 Müzik hakkında
 
 - **YouTube Music**, panelin içinde sitenin kendi arayüzüyle çalışır. Hesabınla giriş yapabilirsin; **YouTube Premium** varsa reklam çıkmaz.
-- **Spotify** şarkıları kopya korumalıdır (DRM) ve gömülü tarayıcıda çalınamaz. Bu yüzden panel, bilgisayarındaki **Spotify uygulamasına** bağlanır: çalan şarkıyı gösterir, oynat/duraklat ve şarkı geçişi yapar, Spotify'ın sesini (yalnızca onun sesini) ayarlar.
+- **Spotify** şarkıları kopya korumalıdır (DRM) ve gömülü tarayıcıda çalınamaz. Bu yüzden panel, bilgisayarındaki **Spotify uygulamasına** bağlanır: çalan şarkıyı gösterir, oynat/duraklat ve şarkı geçişi yapar.
 
 ## 🛠️ Kaynaktan derleme
 
