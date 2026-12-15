@@ -1,0 +1,29 @@
+<Window x:Class="Wallpaper.Widgets.KlasorPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" AllowDrop="True"
+        Width="400" Height="340" Title="Klasörler" Visibility="Hidden">
+    <Border x:Name="Panel" CornerRadius="14" Background="{DynamicResource PanelArka}" BorderBrush="{DynamicResource Kenarlik}" BorderThickness="1">
+        <DockPanel Margin="12">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right" Content="✕" Click="Kapat_Tik" Width="28" Height="28"
+                        Background="Transparent" Foreground="{DynamicResource Yazi}" BorderThickness="0" Cursor="Hand"/>
+                <StackPanel>
+                    <TextBlock Text="📁 Klasörler" Foreground="{DynamicResource Yazi}" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="Bilgi" Foreground="{DynamicResource YaziSoluk}" FontSize="11"/>
+                </StackPanel>
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" Foreground="{DynamicResource YaziCokSoluk}" FontSize="11" Margin="2,8,2,0" TextWrapping="Wrap"
+                       Text="Tık: aç · Klasör sürükleyip bırak: ekle · Sağ tık: menü"/>
+            <ListBox x:Name="Liste" Style="{StaticResource OgeListesi}" PreviewMouseLeftButtonUp="Liste_Tik">
+                <ListBox.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Aç" Click="Ac_Tik"/>
+                        <MenuItem Header="Listeden kaldır" Click="Kaldir_Tik"/>
+                    </ContextMenu>
+                </ListBox.ContextMenu>
+            </ListBox>
+        </DockPanel>
+    </Border>
+</Window>

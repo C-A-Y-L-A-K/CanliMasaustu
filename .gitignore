@@ -1,0 +1,12 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Derleme çıktıları
+[Bb]in/
+[Oo]bj/
+packages/
+
+# Dağıtım paketi (GitHub Sürümler sayfasına yüklenir)
+dist/
