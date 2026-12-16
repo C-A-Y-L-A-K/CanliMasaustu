@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
 using Wallpaper.Core;
@@ -59,6 +60,7 @@ namespace Wallpaper
             // Müzik çalarken duvar kağıdı videosunun sesi kısılsın (iki ses karışmasın)
             MuzikPenceresi.CalmaDegisti += caliyor => { if (_arkaPlan != null) _arkaPlan.MuzikIcinKis(caliyor); };
 
+            UygulamalarListesineKaydet();
             _bostaKontrol.Tick += (s, a) => BostaKontrol();
             _bostaKontrol.Start();
             Uygula(Yapilandirma.Yukle());
@@ -157,8 +159,44 @@ namespace Wallpaper
                 });
             }
             m.Ayirici();
+            if (System.IO.File.Exists(KaldirmaProgrami)) m.Ekle("\uE74D", "Programı kaldır…", () =>
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(KaldirmaProgrami) { UseShellExecute = true }));
             m.Ekle("\uE7E8", "Çıkış", Shutdown);
             m.Ac();
+        }
+
+        // ---------- Kaldırma ----------
+
+        static string ProgramKlasoru { get { return System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location); } }
+        static string KaldirmaProgrami { get { return System.IO.Path.Combine(ProgramKlasoru, "Uninstall.exe"); } }
+
+        /// <summary>
+        /// Windows Ayarlar → Uygulamalar listesine "Canlı Masaüstü" olarak eklenir; oradan "Kaldır" denince Uninstall.exe açılır.
+        /// Yalnızca kullanıcıya özel kayıt (HKCU) kullanılır, yönetici izni gerekmez. Uninstall.exe yoksa (ör. Visual Studio'dan
+        /// çalıştırılan geliştirme sürümü) kayıt yapılmaz.
+        /// </summary>
+        static void UygulamalarListesineKaydet()
+        {
+            if (!System.IO.File.Exists(KaldirmaProgrami)) return;
+            try
+            {
+                string exe = System.Reflection.Assembly.GetExecutingAssembly().Location;
+                long boyutKb = new System.IO.DirectoryInfo(ProgramKlasoru).EnumerateFiles("*", System.IO.SearchOption.AllDirectories).Sum(f => f.Length) / 1024;
+                using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\CanliMasaustu"))
+                {
+                    k.SetValue("DisplayName", "Canlı Masaüstü");
+                    k.SetValue("DisplayVersion", "1.1.1");
+                    k.SetValue("Publisher", "C-A-Y-L-A-K");
+                    k.SetValue("DisplayIcon", exe);
+                    k.SetValue("InstallLocation", ProgramKlasoru);
+                    k.SetValue("UninstallString", "\"" + KaldirmaProgrami + "\"");
+                    k.SetValue("URLInfoAbout", "https://github.com/C-A-Y-L-A-K/CanliMasaustu");
+                    k.SetValue("NoModify", 1, Microsoft.Win32.RegistryValueKind.DWord);
+                    k.SetValue("NoRepair", 1, Microsoft.Win32.RegistryValueKind.DWord);
+                    k.SetValue("EstimatedSize", (int)boyutKb, Microsoft.Win32.RegistryValueKind.DWord);
+                }
+            }
+            catch { /* kayıt yapılamazsa program yine çalışır */ }
         }
 
         // ---------- Ekran koruyucu ----------

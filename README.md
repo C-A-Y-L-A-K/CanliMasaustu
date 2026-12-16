@@ -14,7 +14,7 @@ Boşta kal → ekran yumuşakça bulanıklaşıp saate dönüşsün.
 ![WPF](https://img.shields.io/badge/UI-WPF-6A2C91)
 ![Dil](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e-E30A17)
 
-[**⬇ İndir**](../../releases/latest) · [Özellikler](#-özellikler) · [Kurulum](#-kurulum) · [Kullanım](#-kullanım) · [Derleme](#-kaynaktan-derleme)
+[**⬇ İndir**](../../releases/latest) · [Özellikler](#-özellikler) · [Kurulum](#-kurulum) · [Kullanım](#-kullanım) · [Kaldırma](#-kaldırma) · [Derleme](#-kaynaktan-derleme)
 
 </div>
 
@@ -51,9 +51,9 @@ Bunların yanında: animasyonlu paneller, temaya uyan tepsi menüsü ve Windows 
 
 ## 📥 Kurulum
 
-1. [**Sürümler**](../../releases/latest) sayfasından `CanliMasaustu-v1.0.0-win.zip` dosyasını indir.
+1. [**Sürümler**](../../releases/latest) sayfasından en son `CanliMasaustu-vX.Y.Z-win.zip` dosyasını indir.
 2. İstediğin bir klasöre çıkar (ör. `Belgeler\CanliMasaustu`).
-3. `CanliMasaustu.exe`'yi çalıştır. İlk açılışta **kurulum sihirbazı** gelir.
+3. `CanliMasaustu.exe`'yi çalıştır. İlk açılışta **kurulum sihirbazı** gelir. Program kendini Windows **Ayarlar → Uygulamalar** listesine de ekler.
 
 **Gereksinimler:** Windows 10 veya 11 · .NET Framework 4.8 (Windows'ta hazır gelir) · Microsoft Edge WebView2 Runtime (Windows 11'de hazır gelir; yalnızca müzik paneli için gerekir).
 
@@ -88,6 +88,23 @@ Ayarları daha sonra **saatin yanındaki simgeye sağ tıklayıp → Ayarlar** i
 | Panellerde `Esc` | Paneli kapatır |
 | Tepsi simgesine sağ tık | Menü (müzik, kasa, oyunlar, video sesi, çıkış…) |
 | Tepsi simgesine çift tık | Ayarlar |
+
+## 🗑️ Kaldırma
+
+Üç yoldan biriyle:
+
+- Windows **Ayarlar → Uygulamalar → Yüklü uygulamalar → Canlı Masaüstü → Kaldır**
+- Tepsi simgesine sağ tık → **Programı kaldır…**
+- Program klasöründeki **`Uninstall.exe`**
+
+Kaldırma programı Canlı Masaüstü'nü kapatır ve **her şeyi temizler**: program dosyaları, `%LOCALAPPDATA%\CanliMasaustu` (ayarlar, notlar, pinler, YouTube Music giriş bilgileri, gizli cep, kasa), geçici dosyalar, Windows ile başlama ve Uygulamalar kayıtları. Son olarak kendini de siler.
+
+Veri kaybetmemen için:
+
+- **Gizli cepteki dosyalar** silinmeden önce masaüstündeki *Gizli Cepten Çıkanlar* klasörüne taşınır (varsayılan).
+- **Notlar ve yapılacaklar** istersen masaüstüne bir metin dosyası olarak kaydedilir.
+- **Şifreli kasada** dosya varsa açık bir uyarı çıkar; onaylamadan kaldırma başlamaz. Önce programı açıp dosyaları kasadan çıkarmayı unutma.
+- Program klasörüne kendi koyduğun dosyalara dokunulmaz.
 
 ## 🔐 Gizlilik ve güvenlik
 
@@ -128,6 +145,7 @@ Wallpaper/
 │  └─ Yerel.cs              Windows API: masaüstü katmanı, z-sırası, simgeler
 └─ Widgets/                 Paneller: cep, kasa, yan şerit, müzik, oyunlar,
                             klasörler, ekran koruyucu, kurulum sihirbazı, tepsi menüsü
+Kaldir/                     Uninstall.exe — programı ve tüm verilerini temizleyen kaldırıcı
 ```
 
 ### Nasıl çalışıyor?

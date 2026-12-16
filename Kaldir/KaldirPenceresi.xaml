@@ -1,0 +1,51 @@
+<Window x:Class="Kaldir.KaldirPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Canlı Masaüstü'nü kaldır" Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Zemin}" FontFamily="Segoe UI">
+    <StackPanel Margin="28,24,28,24">
+        <DockPanel>
+            <Image Source="logo.png" Width="52" Height="52" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Canlı Masaüstü'nü kaldır" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Yazi}"/>
+                <TextBlock x:Name="AltBaslik" Text="Program ve tüm verileri bilgisayarından temizlenecek." FontSize="12" Foreground="{StaticResource Soluk}" Margin="0,2,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- ===== 1) Onay ===== -->
+        <StackPanel x:Name="OnayAlani" Margin="0,18,0,0">
+            <Border CornerRadius="10" Background="{StaticResource Yuzey}" Padding="14,10">
+                <StackPanel>
+                    <TextBlock Text="Silinecekler" FontWeight="SemiBold" Foreground="{StaticResource Yazi}" Margin="0,0,0,6"/>
+                    <TextBlock Foreground="{StaticResource Soluk}" FontSize="12" LineHeight="20" TextWrapping="Wrap"
+                               Text="• Program dosyaları (bu klasördeki Canlı Masaüstü dosyaları)&#x0a;• Ayarlar, temalar, gizli alanlar, pinler, notlar ve yapılacaklar&#x0a;• YouTube Music giriş bilgileri ve önbellek&#x0a;• Gizli cep ve şifreli kasa&#x0a;• Windows ile başlama ve Uygulamalar listesi kayıtları"/>
+                </StackPanel>
+            </Border>
+
+            <CheckBox x:Name="CepiTasi" IsChecked="True" Margin="0,14,0,0"/>
+            <CheckBox x:Name="NotlariKaydet" IsChecked="True" Content="Notlarımı ve yapılacaklarımı masaüstüne kaydet"/>
+
+            <Border x:Name="KasaUyari" CornerRadius="10" Background="#33FF5A5A" BorderBrush="#88FF6A6A" BorderThickness="1" Padding="14,10" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock x:Name="KasaMetin" Foreground="#FFFFC8C8" FontSize="12" TextWrapping="Wrap"/>
+                    <CheckBox x:Name="KasaOnay" Content="Anladım, kasadaki dosyalar kalıcı olarak silinsin" Foreground="#FFFFC8C8" Checked="KasaOnay_Degisti" Unchecked="KasaOnay_Degisti"/>
+                </StackPanel>
+            </Border>
+
+            <DockPanel Margin="0,20,0,0" LastChildFill="False">
+                <Button x:Name="KaldirDugme" DockPanel.Dock="Right" Style="{StaticResource Dugme}" Background="#FFD9534F" FontWeight="SemiBold"
+                        Content="Kaldır" Click="Kaldir_Tik"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Dugme}" Content="Vazgeç" Margin="0,0,8,0" Click="Vazgec_Tik"/>
+            </DockPanel>
+        </StackPanel>
+
+        <!-- ===== 2) İlerleme / sonuç ===== -->
+        <StackPanel x:Name="IlerlemeAlani" Margin="0,22,0,0" Visibility="Collapsed">
+            <TextBlock x:Name="Durum" Foreground="{StaticResource Yazi}" FontSize="13" TextWrapping="Wrap"/>
+            <ProgressBar x:Name="Cubuk" Height="4" Margin="0,12,0,0" IsIndeterminate="True" Foreground="{StaticResource Vurgu}" Background="#22FFFFFF" BorderThickness="0"/>
+            <TextBlock x:Name="Sonuc" Foreground="{StaticResource Soluk}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"/>
+            <Button x:Name="KapatDugme" Style="{StaticResource Dugme}" Content="Kapat" HorizontalAlignment="Right" Margin="0,16,0,0"
+                    Visibility="Collapsed" Click="Vazgec_Tik"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
