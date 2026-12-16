@@ -37,7 +37,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [1.0.0] — 2026-12-16
 
-First release: invisible hidden hotspots, hidden pocket, AES‑256 encrypted vault, Opera GX style side strip (pins, to-do, notes, YouTube Music / Spotify), folder shortcuts, Steam/Epic game launcher, video wallpaper, screensaver, themes and a setup wizard.
+First release: invisible hidden hotspots, hidden pocket, AES‑256 encrypted vault, side strip (pins, to-do, notes, YouTube Music / Spotify), folder shortcuts, Steam/Epic game launcher, video wallpaper, screensaver, themes and a setup wizard.
 
 [2.0.0]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v2.0.0
 [1.1.1]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v1.1.1

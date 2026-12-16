@@ -14,6 +14,7 @@ Boşta kal → ekran yumuşakça bulanıklaşıp saate dönüşsün.
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?logo=dotnet&logoColor=white)
 ![WPF](https://img.shields.io/badge/UI-WPF-6A2C91)
 ![Diller](https://img.shields.io/badge/diller-T%C3%BCrk%C3%A7e%20%7C%20English-38D9C9)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-green)](LICENSE)
 
 [**⬇ İndir**](../../releases/latest) · [Özellikler](#-özellikler) · [Kurulum](#-kurulum) · [Kullanım](#-kullanım) · [Kaldırma](#%EF%B8%8F-kaldırma) · [Derleme](#%EF%B8%8F-kaynaktan-derleme) · [🇬🇧 English](README.md)
 
@@ -28,7 +29,7 @@ Boşta kal → ekran yumuşakça bulanıklaşıp saate dönüşsün.
 | 🎯 | **Gizli alanlar** | Masaüstünde istediğin bir yeri (dikdörtgen, daire, serbest çizim ya da çokgen — ör. duvar kağıdındaki bir şeklin silüeti) seçersin. O alana tıklayınca bir panel açılır. Alanlar **tamamen görünmezdir**: simgeleri engellemez, varlıkları belli olmaz. |
 | 🔒 | **Gizli cep** | İçine bıraktığın dosya ve klasörler masaüstünden kaybolur; dışarı sürükleyerek geri alırsın. |
 | 🛡️ | **Şifreli kasa** | Dosyaları **AES‑256** ile şifreleyip saklar; dosya adları bile şifrelidir. 5 dakika işlem yapılmazsa kendiliğinden kilitlenir. Şifreyi mi unuttun? **4 kurtarma resminle** yenisini belirle. |
-| 🗂️ | **Yan şerit** | Ekranın kenarında ince bir tutamak. Fareyi götürünce Opera GX tarzı simge şeridi açılır: **Pinler**, **Yapılacaklar**, **Notlar** ve **Müzik**. Sağ, sol ya da üst kenara sürükleyip taşıyabilirsin. |
+| 🗂️ | **Yan şerit** | Ekranın kenarında ince bir tutamak. Fareyi götürünce simge şeridi açılır: **Pinler**, **Yapılacaklar**, **Notlar** ve **Müzik**. Sağ, sol ya da üst kenara sürükleyip taşıyabilirsin. |
 | 🎵 | **Müzik** | **YouTube Music** panelin içinde çalar; **Spotify** ise bilgisayardaki Spotify uygulamasını yönetir (oynat/duraklat, şarkı geçişi, uygulamaya özel ses). Müzik çalarken duvar kağıdı videosunun sesi otomatik kısılır. |
 | 📁 | **Klasör kısayolları** | Bir alana tıklayınca sık kullandığın klasörler kutucuklar halinde açılır. |
 | 🎮 | **Oyun başlatıcı** | **Steam** ve **Epic Games**'te yüklü oyunlarını kapak resimleriyle listeler, tek tıkla başlatır. Yeni yüklenen oyunları kendiliğinden bulur. |
@@ -145,6 +146,10 @@ Veri kaybetmemen için:
 ```powershell
 git clone https://github.com/C-A-Y-L-A-K/CanliMasaustu.git
 ```
+
+## 📄 Lisans
+
+[MIT Lisansı](LICENSE) ile yayınlanmıştır.
 
 Kod İngilizcedir; proje yapısı ve çalışma şekli için [İngilizce README](README.md#project-structure)'ye bak. Sürüm geçmişi: [CHANGELOG.md](CHANGELOG.md).
 

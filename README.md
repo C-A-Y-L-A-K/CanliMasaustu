@@ -14,6 +14,7 @@ Leave the PC idle → the screen softly blurs into a clock.
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?logo=dotnet&logoColor=white)
 ![WPF](https://img.shields.io/badge/UI-WPF-6A2C91)
 ![Languages](https://img.shields.io/badge/languages-English%20%7C%20T%C3%BCrk%C3%A7e-38D9C9)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [**⬇ Download**](../../releases/latest) · [Features](#-features) · [Install](#-install) · [Usage](#-usage) · [Uninstall](#%EF%B8%8F-uninstall) · [Build](#%EF%B8%8F-build-from-source) · [🇹🇷 Türkçe](README.tr.md)
 
@@ -28,7 +29,7 @@ Leave the PC idle → the screen softly blurs into a clock.
 | 🎯 | **Hidden hotspots** | Pick any spot on your desktop — a rectangle, circle, freehand outline or polygon (e.g. the silhouette of something in your wallpaper). Clicking it opens a panel. Hotspots are **completely invisible**: they never block icons and nothing gives them away. |
 | 🔒 | **Hidden pocket** | Files and folders you drop into it disappear from the desktop; drag them out to take them back. |
 | 🛡️ | **Encrypted vault** | Stores files encrypted with **AES‑256**; even the file names are encrypted. Locks itself after 5 minutes of inactivity. Forgot the password? Reset it with your **4 recovery pictures**. |
-| 🗂️ | **Side strip** | A thin handle on the screen edge. Hover it and an Opera GX style strip slides out: **Pins**, **To-do**, **Notes** and **Music**. Drag it to the right, left or top edge. |
+| 🗂️ | **Side strip** | A thin handle on the screen edge. Hover it and an icon strip slides out: **Pins**, **To-do**, **Notes** and **Music**. Drag it to the right, left or top edge. |
 | 🎵 | **Music** | **YouTube Music** plays inside the panel; **Spotify** is controlled through the Spotify app (play/pause, skip, per-app volume). The wallpaper video's sound is lowered automatically while music plays. |
 | 📁 | **Folder shortcuts** | Click a hotspot to open your favourite folders as tiles. |
 | 🎮 | **Game launcher** | Lists your **Steam** and **Epic Games** titles with cover art and starts them with one click. New installs show up automatically. |
@@ -174,6 +175,10 @@ Uninstaller/                 Uninstall.exe — removes the program and all of it
 - **Hotspots are not windows.** Mouse clicks are watched with a low-level hook (`WH_MOUSE_LL`) running on its own thread. A panel opens only if the click is inside the drawn shape, went straight to the desktop and there is no icon under it (checked with UI Automation), so desktop icons and drag-and-drop keep working normally.
 - **Desktop widgets** are windows *owned* by the desktop, so they stay below other apps but remain visible with Win+D. If Explorer restarts, everything is rebuilt automatically.
 - Settings and notes are written atomically (temp file + replace), so a crash or power cut never leaves a half-written file.
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
 
 See [CHANGELOG.md](CHANGELOG.md) for the version history.
 

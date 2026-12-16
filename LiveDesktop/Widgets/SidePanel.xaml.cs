@@ -14,7 +14,7 @@ using LiveDesktop.Core;
 namespace LiveDesktop.Widgets
 {
     /// <summary>
-    /// Opera GX style side strip. A thin handle sits on the right, left or top screen edge; hovering it slides out
+    /// Side strip. A thin handle sits on the right, left or top screen edge; hovering it slides out
     /// the icon strip (Pins · To-do · Notes · Music), moving away hides it again.
     /// Drag the strip's grip to move it along the edge or to another edge.
     ///
