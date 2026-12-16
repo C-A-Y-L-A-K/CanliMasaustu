@@ -1,0 +1,36 @@
+<Window x:Class="LiveDesktop.Widgets.Screensaver"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        Background="Black" Cursor="None" Title="Screensaver" Opacity="0">
+    <Grid ClipToBounds="True">
+        <!-- Background: the wallpaper or the video. Slowly blurs when it opens and sharpens again when it closes. -->
+        <Grid x:Name="Backdrop">
+            <Grid.Effect><BlurEffect x:Name="Blur" Radius="0" KernelType="Gaussian" RenderingBias="Performance"/></Grid.Effect>
+            <Image x:Name="Picture" Stretch="UniformToFill"/>
+            <MediaElement x:Name="Video" Stretch="UniformToFill" IsMuted="True" LoadedBehavior="Manual" Visibility="Collapsed"
+                          MediaEnded="Video_Ended" MediaOpened="Video_Opened"/>
+        </Grid>
+
+        <!-- Slight dimming + a darker bottom so the clock is readable -->
+        <Rectangle x:Name="Dim" Fill="Black" Opacity="0"/>
+        <Rectangle x:Name="BottomShade" Opacity="0">
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#00000000" Offset="0.45"/>
+                    <GradientStop Color="#99000000" Offset="1"/>
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <StackPanel x:Name="ClockBox" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="80,0,0,90" Opacity="0">
+            <StackPanel.RenderTransform><TranslateTransform x:Name="ClockShift"/></StackPanel.RenderTransform>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="Clock" Foreground="White" FontSize="150" FontWeight="Light" FontFamily="Segoe UI Variable Display, Segoe UI Light"/>
+                <TextBlock x:Name="Seconds" Foreground="#99FFFFFF" FontSize="40" FontWeight="Light" VerticalAlignment="Bottom" Margin="10,0,0,32"/>
+            </StackPanel>
+            <TextBlock x:Name="Date" Foreground="#DDFFFFFF" FontSize="30" FontWeight="Light" Margin="6,-12,0,0"/>
+            <TextBlock x:Name="NowPlaying" Foreground="#AAFFFFFF" FontSize="18" Margin="6,18,0,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

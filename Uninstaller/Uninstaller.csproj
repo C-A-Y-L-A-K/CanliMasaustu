@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Live Desktop uninstaller: Uninstall.exe -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Uninstall</AssemblyName>
+    <RootNamespace>LiveDesktop.Uninstaller</RootNamespace>
+    <LangVersion>7.3</LangVersion>
+    <ApplicationIcon>..\LiveDesktop\Assets\app.ico</ApplicationIcon>
+    <AssemblyTitle>Live Desktop - Uninstall</AssemblyTitle>
+    <Product>Live Desktop</Product>
+    <Company>C-A-Y-L-A-K</Company>
+    <Copyright>Copyright © 2026 C-A-Y-L-A-K</Copyright>
+    <Version>2.0.0</Version>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.VisualBasic" />
+    <Resource Include="..\LiveDesktop\Assets\logo.png" Link="logo.png" />
+  </ItemGroup>
+</Project>

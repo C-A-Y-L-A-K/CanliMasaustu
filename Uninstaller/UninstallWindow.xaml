@@ -1,0 +1,50 @@
+<Window x:Class="LiveDesktop.Uninstaller.UninstallWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Uninstall Live Desktop" Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Background}" FontFamily="Segoe UI">
+    <StackPanel Margin="28,24,28,24">
+        <DockPanel>
+            <Image Source="logo.png" Width="52" Height="52" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="Heading" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                <TextBlock x:Name="Subtitle" FontSize="12" Foreground="{StaticResource TextDim}" Margin="0,2,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- ===== 1) Confirmation ===== -->
+        <StackPanel x:Name="ConfirmArea" Margin="0,18,0,0">
+            <Border CornerRadius="10" Background="{StaticResource Surface}" Padding="14,10">
+                <StackPanel>
+                    <TextBlock x:Name="WhatTitle" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,0,0,6"/>
+                    <TextBlock x:Name="WhatList" Foreground="{StaticResource TextDim}" FontSize="12" LineHeight="20" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <CheckBox x:Name="MovePocket" IsChecked="True" Margin="0,14,0,0"/>
+            <CheckBox x:Name="SaveNotes" IsChecked="True"/>
+
+            <Border x:Name="VaultWarning" CornerRadius="10" Background="#33FF5A5A" BorderBrush="#88FF6A6A" BorderThickness="1" Padding="14,10" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock x:Name="VaultText" Foreground="#FFFFC8C8" FontSize="12" TextWrapping="Wrap"/>
+                    <CheckBox x:Name="VaultConfirm" Foreground="#FFFFC8C8" Checked="VaultConfirm_Changed" Unchecked="VaultConfirm_Changed"/>
+                </StackPanel>
+            </Border>
+
+            <DockPanel Margin="0,20,0,0" LastChildFill="False">
+                <Button x:Name="UninstallButton" DockPanel.Dock="Right" Style="{StaticResource Button}" Background="#FFD9534F" FontWeight="SemiBold"
+                        Click="Uninstall_Click"/>
+                <Button x:Name="CancelButton" DockPanel.Dock="Right" Style="{StaticResource Button}" Margin="0,0,8,0" Click="Cancel_Click"/>
+            </DockPanel>
+        </StackPanel>
+
+        <!-- ===== 2) Progress / result ===== -->
+        <StackPanel x:Name="ProgressArea" Margin="0,22,0,0" Visibility="Collapsed">
+            <TextBlock x:Name="Status" Foreground="{StaticResource Text}" FontSize="13" TextWrapping="Wrap"/>
+            <ProgressBar x:Name="Bar" Height="4" Margin="0,12,0,0" IsIndeterminate="True" Foreground="{StaticResource Accent}" Background="#22FFFFFF" BorderThickness="0"/>
+            <TextBlock x:Name="Result" Foreground="{StaticResource TextDim}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"/>
+            <Button x:Name="CloseButton" Style="{StaticResource Button}" HorizontalAlignment="Right" Margin="0,16,0,0"
+                    Visibility="Collapsed" Click="Cancel_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

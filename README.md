@@ -1,159 +1,182 @@
 <div align="center">
 
-<img src="docs/logo.png" width="120" alt="Canlı Masaüstü logosu"/>
+<img src="docs/logo.png" width="120" alt="Live Desktop logo"/>
 
-# Canlı Masaüstü
+# Live Desktop
 
-**Masaüstünü sadece bir duvar kağıdı olmaktan çıkaran, etkileşimli bir Windows uygulaması.**
+**An interactive desktop for Windows — your wallpaper becomes something you can click.**
 
-Duvar kağıdındaki bir nesneye tıkla → gizli cebin açılsın. Kenara git → simge şeridi kayarak çıksın.
-Boşta kal → ekran yumuşakça bulanıklaşıp saate dönüşsün.
+Click an object in your wallpaper → a hidden pocket opens. Move to the screen edge → an icon strip slides out.
+Leave the PC idle → the screen softly blurs into a clock.
 
-![Windows 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows11&logoColor=white)
+[![Latest release](https://img.shields.io/github/v/release/C-A-Y-L-A-K/CanliMasaustu?label=release&color=7AA2F7)](../../releases/latest)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows11&logoColor=white)
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?logo=dotnet&logoColor=white)
 ![WPF](https://img.shields.io/badge/UI-WPF-6A2C91)
-![Dil](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e-E30A17)
+![Languages](https://img.shields.io/badge/languages-English%20%7C%20T%C3%BCrk%C3%A7e-38D9C9)
 
-[**⬇ İndir**](../../releases/latest) · [Özellikler](#-özellikler) · [Kurulum](#-kurulum) · [Kullanım](#-kullanım) · [Kaldırma](#-kaldırma) · [Derleme](#-kaynaktan-derleme)
+[**⬇ Download**](../../releases/latest) · [Features](#-features) · [Install](#-install) · [Usage](#-usage) · [Uninstall](#%EF%B8%8F-uninstall) · [Build](#%EF%B8%8F-build-from-source) · [🇹🇷 Türkçe](README.tr.md)
 
 </div>
 
 ---
 
-## ✨ Özellikler
+## ✨ Features
 
-| | Özellik | Ne yapar? |
+| | Feature | What it does |
 |---|---|---|
-| 🎯 | **Gizli alanlar** | Masaüstünde istediğin bir yeri (dikdörtgen, daire, serbest çizim ya da çokgen — ör. duvar kağıdındaki bir şeklin silüeti) seçersin. O alana tıklayınca bir panel açılır. Alanlar **tamamen görünmezdir**: simgeleri engellemez, varlıkları belli olmaz. |
-| 🔒 | **Gizli cep** | İçine bıraktığın dosya ve klasörler masaüstünden kaybolur; dışarı sürükleyerek geri alırsın. |
-| 🛡️ | **Şifreli kasa** | Dosyaları **AES‑256** ile şifreleyip saklar (anahtar şifreden PBKDF2 ile türetilir, şifre hiçbir yerde saklanmaz). Dosya adları bile şifrelidir. 5 dakika işlem yapılmazsa kendiliğinden kilitlenir. |
-| 🗂️ | **Yan şerit** | Ekranın kenarında ince bir tutamak. Fareyi götürünce simge şeridi açılır: **Pinler**, **Yapılacaklar**, **Notlar** ve **Müzik**. Sağ, sol ya da üst kenara sürükleyip taşıyabilirsin. |
-| 🎵 | **Müzik** | **YouTube Music** panelin içinde çalar; **Spotify** ise bilgisayardaki Spotify uygulamasını yönetir (oynat/duraklat, şarkı geçişi, uygulamaya özel ses). Müzik çalarken duvar kağıdı videosunun sesi otomatik kısılır. |
-| 📁 | **Klasör kısayolları** | Bir alana tıklayınca sık kullandığın klasörler kutucuklar halinde açılır. |
-| 🎮 | **Oyun başlatıcı** | Steam ve Epic Games'te yüklü oyunlarını kapak resimleriyle listeler, tek tıkla başlatır. Yeni yüklenen oyunları kendiliğinden bulur. |
-| 🎬 | **Video duvar kağıdı** | Masaüstü simgelerinin arkasında video oynatır, sesi ayarlanabilir. |
-| 🌙 | **Ekran koruyucu** | Boşta kalınca görüntü yavaşça bulanıklaşır, büyük bir saat ve tarih belirir. Fareyi oynatınca bulanıklık yumuşakça açılır. Tam ekran oyun/video açıkken devreye girmez. |
-| 🎨 | **Temalar** | 8 hazır tema (6 koyu, 2 açık) ve ayarlanabilir panel opaklığı. Tema anında, yeniden başlatmadan uygulanır. |
+| 🎯 | **Hidden hotspots** | Pick any spot on your desktop — a rectangle, circle, freehand outline or polygon (e.g. the silhouette of something in your wallpaper). Clicking it opens a panel. Hotspots are **completely invisible**: they never block icons and nothing gives them away. |
+| 🔒 | **Hidden pocket** | Files and folders you drop into it disappear from the desktop; drag them out to take them back. |
+| 🛡️ | **Encrypted vault** | Stores files encrypted with **AES‑256**; even the file names are encrypted. Locks itself after 5 minutes of inactivity. Forgot the password? Reset it with your **4 recovery pictures**. |
+| 🗂️ | **Side strip** | A thin handle on the screen edge. Hover it and an Opera GX style strip slides out: **Pins**, **To-do**, **Notes** and **Music**. Drag it to the right, left or top edge. |
+| 🎵 | **Music** | **YouTube Music** plays inside the panel; **Spotify** is controlled through the Spotify app (play/pause, skip, per-app volume). The wallpaper video's sound is lowered automatically while music plays. |
+| 📁 | **Folder shortcuts** | Click a hotspot to open your favourite folders as tiles. |
+| 🎮 | **Game launcher** | Lists your **Steam** and **Epic Games** titles with cover art and starts them with one click. New installs show up automatically. |
+| 🎬 | **Video wallpaper** | Plays a video behind your desktop icons, with adjustable volume. |
+| 🌙 | **Screensaver** | When the PC is idle the picture slowly blurs and a large clock and date appear. Never starts during a full-screen game or video. |
+| 🎨 | **Themes** | 8 themes (6 dark, 2 light) and adjustable panel opacity, applied instantly. |
+| 🌐 | **Two languages** | English and Turkish, switchable at any time from the tray menu or the setup wizard. |
 
-Bunların yanında: animasyonlu paneller, temaya uyan tepsi menüsü ve Windows ile otomatik başlama.
+Plus: animated panels, a themed tray menu, start with Windows, and a clean uninstaller.
 
-## 📸 Ekran görüntüleri
+## 📸 Screenshots
 
 <table>
   <tr>
-    <td align="center"><img src="docs/kurulum.png" width="420"/><br/><sub>İlk açılışta kurulum sihirbazı</sub></td>
-    <td align="center"><img src="docs/yan-serit.png" width="260"/><br/><sub>Yan şerit ve Yapılacaklar paneli</sub></td>
-    <td align="center"><img src="docs/tepsi-menusu.png" width="200"/><br/><sub>Tepsi menüsü</sub></td>
+    <td align="center" width="50%"><img src="docs/en/setup.png"/><br/><sub>Setup wizard on first launch</sub></td>
+    <td align="center" width="25%"><img src="docs/en/side-strip.png"/><br/><sub>Side strip with the to-do list</sub></td>
+    <td align="center" width="25%"><img src="docs/en/tray-menu.png"/><br/><sub>Tray menu</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/en/games.png"/><br/><sub>Game launcher</sub></td>
+    <td align="center"><img src="docs/en/vault-lock.png"/><br/><sub>Encrypted vault</sub></td>
+    <td align="center"><img src="docs/en/vault-recovery.png"/><br/><sub>Password recovery with pictures</sub></td>
   </tr>
 </table>
 
-<p align="center"><img src="docs/ekran-koruyucu.png" width="720"/><br/><sub>Ekran koruyucu: duvar kağıdın bulanıklaşır, üstünde saat ve tarih</sub></p>
+<p align="center"><img src="docs/en/screensaver.png" width="760"/><br/><sub>Screensaver: your wallpaper blurs, with the time and date on top</sub></p>
 
-## 📥 Kurulum
+## 📥 Install
 
-1. [**Sürümler**](../../releases/latest) sayfasından en son `CanliMasaustu-vX.Y.Z-win.zip` dosyasını indir.
-2. İstediğin bir klasöre çıkar (ör. `Belgeler\CanliMasaustu`).
-3. `CanliMasaustu.exe`'yi çalıştır. İlk açılışta **kurulum sihirbazı** gelir. Program kendini Windows **Ayarlar → Uygulamalar** listesine de ekler.
+1. Download the latest `LiveDesktop-vX.Y.Z-win.zip` from [**Releases**](../../releases/latest).
+2. Extract it to any folder (e.g. `Documents\LiveDesktop`).
+3. Run `LiveDesktop.exe`. The **setup wizard** opens on first launch. The app also adds itself to Windows **Settings → Apps**.
 
-**Gereksinimler:** Windows 10 veya 11 · .NET Framework 4.8 (Windows'ta hazır gelir) · Microsoft Edge WebView2 Runtime (Windows 11'de hazır gelir; yalnızca müzik paneli için gerekir).
+**Requirements:** Windows 10 or 11 · .NET Framework 4.8 (built into Windows) · Microsoft Edge WebView2 Runtime (built into Windows 11; only needed for the music panel).
 
-> İmzasız bir uygulama olduğu için Windows SmartScreen ilk açılışta uyarı verebilir: **Ek bilgi → Yine de çalıştır**.
+> The app is not code-signed, so Windows SmartScreen may warn on first launch: **More info → Run anyway**.
 
-## 🧭 Kullanım
+**Upgrading from 1.x:** extract the new version into the same folder and run `LiveDesktop.exe` once. Your settings, notes, pocket and vault are kept, and "Start with Windows" switches over to the new exe. You can delete the old `CanliMasaustu.exe` afterwards.
 
-**1 · Özellikleri seç.** Sihirbazda istediğin özellikleri işaretle, arka planı (Windows duvar kağıdı ya da video) seç.
+## 🧭 Usage
 
-**2 · Yerlerini çiz.** Her özellik için *Alanı seç*'e bas ve masaüstünde o özelliğin açılacağı yeri çiz. Örneğin duvar kağıdındaki kedinin üstünü. Dört çizim modu vardır:
+**1 · Choose features.** Tick the features you want, choose the background (Windows wallpaper or a video) and the language.
 
-| Mod | Nasıl? |
+**2 · Draw their places.** For each feature press *Pick area* and draw, on your desktop, the spot that opens it — for example over the cat in your wallpaper. Four drawing modes:
+
+| Mode | How |
 |---|---|
-| ▭ Dikdörtgen | Sürükle (Shift: kare) |
-| ◯ Daire / elips | Sürükle (Shift: tam daire) |
-| ✏ Serbest çizim | Basılı tutup şeklin etrafını çiz |
-| ⬡ Çokgen | Köşelere tek tek tıkla, ilk noktaya tıklayarak bitir |
+| ▭ Rectangle | Drag (Shift: square) |
+| ◯ Circle / ellipse | Drag (Shift: perfect circle) |
+| ✏ Freehand | Hold the button and trace around the shape |
+| ⬡ Polygon | Click each corner, click the first point to finish |
 
-Alanlar birbiriyle çakışamaz; diğer alanlar çizerken kesik çizgiyle gösterilir.
+Areas cannot overlap; the other areas are shown with dashed outlines while you draw.
 
-**3 · Görünümü seç.** Tema ve panel opaklığını ayarla, kurulumu tamamla.
+**3 · Choose a look.** Pick a theme and the panel opacity, and finish.
 
-Ayarları daha sonra **saatin yanındaki simgeye sağ tıklayıp → Ayarlar** ile değiştirebilirsin. Simge, Windows 11'de gizli simgeler alanında (**^**) olabilir.
+Change settings any time: **right-click the icon next to the clock → Settings**. On Windows 11 the icon may be in the hidden icons area (**^**).
 
-### Kısayollar
+### 🔑 Vault password recovery
 
-| Nerede | Ne yapar |
+The first time you open the vault you pick **4 of 9 pictures, in order** (sun, moon, star, heart, gamepad, music, house, camera, plane). If you ever forget the password, click **I forgot my password** on the lock screen, click the same 4 pictures in the same order and choose a new password. Your files stay where they are.
+
+- The pictures are shuffled every time, so someone watching cannot learn their positions.
+- After 5 wrong sequences recovery is blocked for 5 minutes (your password still works).
+- You can change the pictures later with the 🖼 button in the vault.
+
+### Shortcuts
+
+| Where | What it does |
 |---|---|
-| Gizli alana tıkla | Panel açılır; tekrar tıkla → kapanır |
-| Ekran kenarındaki tutamak | Üstüne gel → yan şerit açılır |
-| Yan şeridin başındaki ⠿ | Sürükle → kenar boyunca ya da başka kenara taşı |
-| Panellerde `Esc` | Paneli kapatır |
-| Tepsi simgesine sağ tık | Menü (müzik, kasa, oyunlar, video sesi, çıkış…) |
-| Tepsi simgesine çift tık | Ayarlar |
+| Click a hidden hotspot | Opens its panel; click again → closes |
+| Handle on the screen edge | Hover → the side strip opens |
+| ⠿ at the start of the strip | Drag → move along the edge or to another edge |
+| `Esc` in a panel | Closes the panel |
+| Right-click the tray icon | Menu (language, music, vault, games, video sound, exit…) |
+| Double-click the tray icon | Settings |
 
-## 🗑️ Kaldırma
+## 🗑️ Uninstall
 
-Üç yoldan biriyle:
+Any of these:
 
-- Windows **Ayarlar → Uygulamalar → Yüklü uygulamalar → Canlı Masaüstü → Kaldır**
-- Tepsi simgesine sağ tık → **Programı kaldır…**
-- Program klasöründeki **`Uninstall.exe`**
+- Windows **Settings → Apps → Installed apps → Live Desktop → Uninstall**
+- Right-click the tray icon → **Uninstall…**
+- **`Uninstall.exe`** in the program folder
 
-Kaldırma programı Canlı Masaüstü'nü kapatır ve **her şeyi temizler**: program dosyaları, `%LOCALAPPDATA%\CanliMasaustu` (ayarlar, notlar, pinler, YouTube Music giriş bilgileri, gizli cep, kasa), geçici dosyalar, Windows ile başlama ve Uygulamalar kayıtları. Son olarak kendini de siler.
+The uninstaller closes Live Desktop and **removes everything**: program files, `%LOCALAPPDATA%\CanliMasaustu` (settings, notes, pins, YouTube Music sign-in, pocket, vault), temporary files, and the startup and Apps list entries. Finally it deletes itself.
 
-Veri kaybetmemen için:
+So you do not lose anything:
 
-- **Gizli cepteki dosyalar** silinmeden önce masaüstündeki *Gizli Cepten Çıkanlar* klasörüne taşınır (varsayılan).
-- **Notlar ve yapılacaklar** istersen masaüstüne bir metin dosyası olarak kaydedilir.
-- **Şifreli kasada** dosya varsa açık bir uyarı çıkar; onaylamadan kaldırma başlamaz. Önce programı açıp dosyaları kasadan çıkarmayı unutma.
-- Program klasörüne kendi koyduğun dosyalara dokunulmaz.
+- **Files in the hidden pocket** are moved to a *From the Hidden Pocket* folder on your desktop first (default).
+- **Notes and to-dos** can be saved to a text file on your desktop.
+- If the **vault** contains files, a clear warning is shown and nothing happens until you confirm. Extract your files from the vault first.
+- Files you put into the program folder yourself are left alone.
 
-## 🔐 Gizlilik ve güvenlik
+## 🔐 Privacy & security
 
-- Tüm veriler bilgisayarında, `%LOCALAPPDATA%\CanliMasaustu` klasöründe tutulur. Hiçbir şey sunucuya gönderilmez.
-- **Şifreli kasa:** Dosyalar AES‑256 (CBC) ile şifrelenir ve HMAC‑SHA256 ile kurcalanmaya karşı korunur. Anahtar, şifreden PBKDF2‑SHA256 (200.000 tur) ile türetilir. **DİKKAT: Şifreyi unutursan kasadaki dosyalar kurtarılamaz.**
-- **Gizli cep şifreli değildir.** Dosyaları gizli bir klasöre taşır; önemli dosyalar için kasayı kullan.
-- Kasaya atılan bir dosyanın aslı normal yolla silinir. Özel kurtarma araçları diskten geri getirebilir.
+- All data stays on your PC in `%LOCALAPPDATA%\CanliMasaustu`. Nothing is sent anywhere.
+- **Vault:** files are encrypted with AES‑256 (CBC) and protected against tampering with HMAC‑SHA256. A random data key encrypts the files; it is stored wrapped by a key derived from your password (PBKDF2‑SHA256, 200,000 rounds) and, if set, by a key derived from your recovery pictures (PBKDF2‑SHA256, 300,000 rounds). Neither the password nor the pictures are stored.
+- **About the recovery pictures:** there are 3,024 possible sequences. Inside the app every guess takes about 2 seconds and guesses are limited, but someone who copies your vault files could try all of them offline much faster. The pictures protect against casual access; your password is the real protection. If you do not want this trade-off, choose **Not now** when asked.
+- **The hidden pocket is not encrypted.** It moves files into a hidden folder; use the vault for anything important.
+- When a file goes into the vault, the original is deleted the normal way; special recovery tools might still find it on the disk.
 
-## 🎵 Müzik hakkında
+## 🎵 About music
 
-- **YouTube Music**, panelin içinde sitenin kendi arayüzüyle çalışır. Hesabınla giriş yapabilirsin; **YouTube Premium** varsa reklam çıkmaz.
-- **Spotify** şarkıları kopya korumalıdır (DRM) ve gömülü tarayıcıda çalınamaz. Bu yüzden panel, bilgisayarındaki **Spotify uygulamasına** bağlanır: çalan şarkıyı gösterir, oynat/duraklat ve şarkı geçişi yapar.
+- **YouTube Music** runs inside the panel with the site's own interface. You can sign in; with **YouTube Premium** there are no ads.
+- **Spotify** tracks are copy-protected (DRM) and cannot play in an embedded browser, so the panel connects to the **Spotify app**: it shows the current track and controls play/pause and skipping.
 
-## 🛠️ Kaynaktan derleme
+## 🛠️ Build from source
 
-1. **Visual Studio 2022**'yi ".NET masaüstü geliştirme" iş yüküyle kur.
-2. Depoyu klonla ve `Wallpaper.sln`'i aç.
-3. **F5**. NuGet paketi (WebView2) ilk derlemede otomatik indirilir.
+1. Install **Visual Studio 2022** with the ".NET desktop development" workload.
+2. Clone the repository and open `LiveDesktop.sln`.
+3. Press **F5**. The WebView2 NuGet package is restored on the first build.
 
 ```powershell
 git clone https://github.com/C-A-Y-L-A-K/CanliMasaustu.git
 ```
 
-### Proje yapısı
+### Project structure
 
 ```
-Wallpaper/
-├─ App.xaml(.cs)            Açılış, tepsi menüsü, pencerelerin kurulması
-├─ MainWindow.xaml(.cs)     Simgelerin arkasında oynayan video duvar kağıdı
+LiveDesktop/
+├─ App.xaml(.cs)             Startup, tray menu, building the windows, single instance, error log
+├─ VideoWallpaper.xaml(.cs)  Video wallpaper that plays behind the desktop icons
 ├─ Core/
-│  ├─ MasaustuTiklama.cs    Masaüstü tıklamalarını dinleyen görünmez gizli alanlar
-│  ├─ Sekil.cs              Dikdörtgen / elips / çokgen alanlar, çakışma kontrolü
-│  ├─ Kasa.cs               AES-256 şifreli kasa
-│  ├─ Oyunlar.cs            Steam ve Epic oyunlarını bulma
-│  ├─ SesOturumu.cs         Uygulamaya özel ses (Windows Core Audio)
-│  ├─ Temalar.cs            Tema renkleri
-│  ├─ Yapilandirma.cs       Ayarlar
-│  └─ Yerel.cs              Windows API: masaüstü katmanı, z-sırası, simgeler
-└─ Widgets/                 Paneller: cep, kasa, yan şerit, müzik, oyunlar,
-                            klasörler, ekran koruyucu, kurulum sihirbazı, tepsi menüsü
-Kaldir/                     Uninstall.exe — programı ve tüm verilerini temizleyen kaldırıcı
+│  ├─ DesktopClicks.cs       Invisible hotspots: a low-level mouse hook on its own thread
+│  ├─ Shape.cs               Rectangle / ellipse / polygon areas, hit testing, overlap checks
+│  ├─ Vault.cs               AES-256 vault, password + recovery-picture key wrapping
+│  ├─ Storage.cs             Settings (cached, atomic writes), pins, the pocket folder
+│  ├─ Config.cs              The wizard's choices, start with Windows
+│  ├─ Lang.cs                Turkish / English texts ({c:T ...} in XAML)
+│  ├─ Games.cs               Finding Steam and Epic games
+│  ├─ AudioSessions.cs       Per-app volume (Windows Core Audio)
+│  ├─ Native.cs              Windows API: desktop layer, z-order, idle time, icons
+│  └─ Themes.cs, Animations.cs, Notes.cs
+└─ Widgets/                  Panels: pocket, vault, side strip, music, games, folders,
+                             screensaver, setup wizard, area picker, tray menu
+Uninstaller/                 Uninstall.exe — removes the program and all of its data
 ```
 
-### Nasıl çalışıyor?
+### How it works
 
-- **Video duvar kağıdı**, Windows'un masaüstü simgelerinin arkasındaki `WorkerW` katmanına yerleştirilir.
-- **Gizli alanlar** pencere değildir: fare tıklamaları düşük seviyeli bir kancayla (`WH_MOUSE_LL`) dinlenir. Tıklama çizilen şeklin içindeyse, doğrudan masaüstüne yapılmışsa ve altında simge yoksa (UI Automation ile kontrol edilir) panel açılır. Bu sayede masaüstü simgeleri ve sürükle-bırak normal çalışır.
-- **Masaüstü bileşenleri** masaüstüne "sahipli" penceredir; bu yüzden diğer uygulamaların altında kalır ama Win+D ile birlikte görünür.
+- The **video wallpaper** is placed in Windows' `WorkerW` layer, behind the desktop icons.
+- **Hotspots are not windows.** Mouse clicks are watched with a low-level hook (`WH_MOUSE_LL`) running on its own thread. A panel opens only if the click is inside the drawn shape, went straight to the desktop and there is no icon under it (checked with UI Automation), so desktop icons and drag-and-drop keep working normally.
+- **Desktop widgets** are windows *owned* by the desktop, so they stay below other apps but remain visible with Win+D. If Explorer restarts, everything is rebuilt automatically.
+- Settings and notes are written atomically (temp file + replace), so a crash or power cut never leaves a half-written file.
+
+See [CHANGELOG.md](CHANGELOG.md) for the version history.
 
 ---
 
-<div align="center"><sub>C-A-Y-L-A-K tarafından ❤️ ile yapıldı</sub></div>
+<div align="center"><sub>Made with ❤️ by <a href="https://github.com/C-A-Y-L-A-K">C-A-Y-L-A-K</a></sub></div>

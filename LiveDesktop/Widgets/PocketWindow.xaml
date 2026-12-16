@@ -1,0 +1,39 @@
+<Window x:Class="LiveDesktop.Widgets.PocketWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:LiveDesktop.Core"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" AllowDrop="True"
+        Width="380" Height="460" Title="Hidden pocket" Visibility="Hidden">
+    <Grid>
+        <Border x:Name="Panel" CornerRadius="14" Background="{DynamicResource PanelBg}"
+                BorderBrush="{DynamicResource Outline}" BorderThickness="1">
+            <DockPanel Margin="12">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right" Content="✕" Click="Close_Click" Width="28" Height="28"
+                            Background="Transparent" Foreground="{DynamicResource Text}" BorderThickness="0" Cursor="Hand"/>
+                    <Button DockPanel.Dock="Right" Content="📂" Click="OpenFolder_Click" Width="28" Height="28"
+                            Background="Transparent" Foreground="{DynamicResource Text}" BorderThickness="0" Cursor="Hand"/>
+                    <StackPanel>
+                        <TextBlock Text="{c:T '🔒 Gizli Cep', '🔒 Hidden Pocket'}" Foreground="{DynamicResource Text}" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="Info" Foreground="{DynamicResource TextDim}" FontSize="11"/>
+                    </StackPanel>
+                </DockPanel>
+                <Border DockPanel.Dock="Bottom" CornerRadius="8" BorderBrush="{DynamicResource Outline}" BorderThickness="1" Padding="8" Margin="0,8,0,0">
+                    <TextBlock Foreground="{DynamicResource TextDim}" FontSize="11" TextWrapping="Wrap" TextAlignment="Center"
+                               Text="{c:T 'Dosyaları buraya bırak → gizlenir. Çift tık: aç · Dışarı sürükle: geri çıkar · Sağ tık: menü', 'Drop files here to hide them. Double-click: open · Drag out: take back · Right-click: menu'}"/>
+                </Border>
+                <ListBox x:Name="List" Style="{StaticResource ItemList}"
+                         MouseDoubleClick="List_DoubleClick"
+                         PreviewMouseLeftButtonDown="List_MouseDown" PreviewMouseMove="List_MouseMove">
+                    <ListBox.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{c:T 'Aç', 'Open'}" Click="Open_Click"/>
+                            <MenuItem Header="{c:T 'Masaüstüne geri çıkar', 'Move back to the desktop'}" Click="MoveBack_Click"/>
+                        </ContextMenu>
+                    </ListBox.ContextMenu>
+                </ListBox>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

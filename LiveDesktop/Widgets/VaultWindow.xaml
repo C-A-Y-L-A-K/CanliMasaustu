@@ -1,0 +1,128 @@
+<Window x:Class="LiveDesktop.Widgets.VaultWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:LiveDesktop.Core"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" AllowDrop="True"
+        Width="380" Height="480" Title="Vault" Visibility="Hidden">
+    <Window.Resources>
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <TextBlock x:Name="T" Text="{TemplateBinding Content}" FontSize="12" HorizontalAlignment="Center"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="T" Property="TextDecorations" Value="Underline"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PictureButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" CornerRadius="12" Background="{DynamicResource SurfaceHi}" BorderBrush="Transparent" BorderThickness="2"
+                                RenderTransformOrigin="0.5,0.5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="B" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.93" ScaleY="0.93"/></Setter.Value></Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.35"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Border x:Name="Panel" CornerRadius="14" Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource Outline}" BorderThickness="1">
+        <Grid Margin="14">
+            <!-- ===== Lock screen (also used to set the first / a new password) ===== -->
+            <StackPanel x:Name="LockScreen" VerticalAlignment="Center">
+                <TextBlock x:Name="LockIcon" Text="&#xE72E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="58" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                    <TextBlock.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="LockScale"/>
+                            <RotateTransform x:Name="LockRotate"/>
+                        </TransformGroup>
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+                <TextBlock x:Name="LockTitle" Text="{c:T 'Şifreli Kasa', 'Encrypted Vault'}" Foreground="{DynamicResource Text}" FontSize="18" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" Margin="0,10,0,4"/>
+                <TextBlock x:Name="LockMessage" Foreground="{DynamicResource TextDim}" FontSize="12" HorizontalAlignment="Center"
+                           TextAlignment="Center" TextWrapping="Wrap" Margin="20,0,20,16"/>
+                <StackPanel x:Name="PasswordArea" Width="240">
+                    <PasswordBox x:Name="Password" Height="34" FontSize="14" Padding="8,6" Background="{DynamicResource SurfaceHi}"
+                                 Foreground="{DynamicResource Text}" BorderBrush="{DynamicResource Outline}" CaretBrush="{DynamicResource Text}" KeyDown="Password_KeyDown"/>
+                    <PasswordBox x:Name="Password2" Height="34" FontSize="14" Padding="8,6" Background="{DynamicResource SurfaceHi}" Margin="0,8,0,0"
+                                 Foreground="{DynamicResource Text}" BorderBrush="{DynamicResource Outline}" CaretBrush="{DynamicResource Text}" KeyDown="Password_KeyDown" Visibility="Collapsed"/>
+                    <Button x:Name="UnlockButton" Height="34" Margin="0,12,0,0" Click="Unlock_Click"
+                            Background="{DynamicResource AccentDark}" Foreground="White" BorderThickness="0" Cursor="Hand" FontWeight="SemiBold"/>
+                    <Button x:Name="ForgotButton" Style="{StaticResource LinkButton}" Margin="0,14,0,0" Click="Forgot_Click"
+                            Content="{c:T 'Şifremi unuttum', 'I forgot my password'}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ===== Recovery pictures: pick 4 pictures in order (to set them up, or to reset a forgotten password) ===== -->
+            <DockPanel x:Name="RecoveryScreen" Visibility="Collapsed">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock x:Name="RecoveryTitle" Foreground="{DynamicResource Text}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,4,0,4"/>
+                    <TextBlock x:Name="RecoveryMessage" Foreground="{DynamicResource TextDim}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" Margin="6,0,6,10"/>
+                    <StackPanel x:Name="RecoveryDots" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                </StackPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="4,8,4,0" LastChildFill="False">
+                    <Button x:Name="RecoveryCancel" DockPanel.Dock="Left" Style="{StaticResource LinkButton}" Click="RecoveryCancel_Click"/>
+                    <Button x:Name="RecoveryClear" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Click="RecoveryClear_Click"
+                            Content="{c:T 'Baştan seç', 'Start over'}"/>
+                </DockPanel>
+                <UniformGrid x:Name="PictureGrid" Rows="3" Columns="3"/>
+            </DockPanel>
+
+            <!-- ===== Contents ===== -->
+            <DockPanel x:Name="Contents" Visibility="Collapsed">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right" Content="✕" Click="Close_Click" Width="28" Height="28"
+                            Background="Transparent" Foreground="{DynamicResource Text}" BorderThickness="0" Cursor="Hand"/>
+                    <Button DockPanel.Dock="Right" Content="&#xE8B9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Click="ChangePictures_Click" Width="28" Height="28"
+                            Background="Transparent" Foreground="{DynamicResource Text}" BorderThickness="0" Cursor="Hand"
+                            ToolTip="{c:T 'Kurtarma resimlerini değiştir', 'Change recovery pictures'}"/>
+                    <StackPanel>
+                        <TextBlock Text="{c:T '🔓 Şifreli Kasa', '🔓 Encrypted Vault'}" Foreground="{DynamicResource Text}" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="Info" Foreground="{DynamicResource TextDim}" FontSize="11"/>
+                    </StackPanel>
+                </DockPanel>
+                <Button x:Name="NoRecoveryBanner" DockPanel.Dock="Top" Click="ChangePictures_Click" Cursor="Hand" Margin="0,0,0,8" Visibility="Collapsed">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border CornerRadius="8" Background="#33FFB347" Padding="10,6">
+                                <TextBlock Foreground="#FFFFC870" FontSize="11" TextWrapping="Wrap"
+                                           Text="{c:T '⚠ Kurtarma resimleri ayarlanmadı. Şifreni unutursan dosyalar kurtarılamaz. Ayarlamak için tıkla.', '⚠ Recovery pictures are not set. If you forget the password, the files cannot be recovered. Click to set them.'}"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <Border DockPanel.Dock="Bottom" CornerRadius="8" BorderBrush="{DynamicResource Outline}" BorderThickness="1" Padding="8" Margin="0,8,0,0">
+                    <TextBlock Foreground="{DynamicResource TextDim}" FontSize="11" TextWrapping="Wrap" TextAlignment="Center"
+                               Text="{c:T 'Bırak → şifrelenir ve aslı silinir. Çift tık: aç · Sağ tık: masaüstüne çıkar', 'Drop → encrypted and the original is deleted. Double-click: open · Right-click: extract to the desktop'}"/>
+                </Border>
+                <ListBox x:Name="List" Style="{StaticResource ItemList}" MouseDoubleClick="List_DoubleClick">
+                    <ListBox.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{c:T 'Aç (geçici kopya)', 'Open (temporary copy)'}" Click="Open_Click"/>
+                            <MenuItem Header="{c:T 'Şifreyi çözüp masaüstüne çıkar', 'Decrypt and move to the desktop'}" Click="Extract_Click"/>
+                            <Separator/>
+                            <MenuItem Header="{c:T 'Kalıcı olarak sil', 'Delete permanently'}" Click="Delete_Click"/>
+                        </ContextMenu>
+                    </ListBox.ContextMenu>
+                </ListBox>
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>
