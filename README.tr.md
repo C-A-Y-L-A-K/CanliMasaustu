@@ -59,15 +59,17 @@ Bunların yanında: animasyonlu paneller, temaya uyan tepsi menüsü, Windows il
 
 ## 📥 Kurulum
 
-1. [**Sürümler**](../../releases/latest) sayfasından en son `LiveDesktop-vX.Y.Z-win.zip` dosyasını indir.
-2. İstediğin bir klasöre çıkar (ör. `Belgeler\LiveDesktop`).
-3. `LiveDesktop.exe`'yi çalıştır. İlk açılışta **kurulum sihirbazı** gelir. Program kendini Windows **Ayarlar → Uygulamalar** listesine de ekler.
+1. [**Sürümler**](../../releases/latest) sayfasından **`LiveDesktop-Setup-X.Y.Z.exe`** dosyasını indir.
+2. Çalıştır ve **Kur**'a tıkla. Program yalnızca senin kullanıcı hesabına (yönetici izni gerekmeden) `%LOCALAPPDATA%\Programs\Live Desktop` klasörüne kurulur; Başlat menüsüne, istersen masaüstüne kısayol ve Windows **Ayarlar → Uygulamalar** listesine kayıt eklenir.
+3. Canlı Masaüstü açılır ve **kurulum sihirbazı** gelir.
 
 **Gereksinimler:** Windows 10 veya 11 · .NET Framework 4.8 (Windows'ta hazır gelir) · Microsoft Edge WebView2 Runtime (Windows 11'de hazır gelir; yalnızca müzik paneli için gerekir).
 
 > İmzasız bir uygulama olduğu için Windows SmartScreen ilk açılışta uyarı verebilir: **Ek bilgi → Yine de çalıştır**.
 
-**1.x'ten güncelleme:** Yeni sürümü aynı klasöre çıkar ve `LiveDesktop.exe`'yi bir kez çalıştır. Ayarların, notların, cebin ve kasan korunur; "Windows ile başlat" yeni exe'ye geçer. Sonra eski `CanliMasaustu.exe`'yi silebilirsin.
+**Güncelleme:** Yeni kurulum dosyasını çalıştır. Yüklü sürümü (1.x dahil) bulur, kapatır, aynı klasörde günceller ve yeni sürümün kullanmadığı eski dosyaları siler. Ayarların, gizli alanların, notların, cebin ve kasan korunur.
+
+**Taşınabilir:** Her sürümde ayrıca bir `LiveDesktop-vX.Y.Z-win.zip` bulunur. İstediğin klasöre çıkarıp `LiveDesktop.exe`'yi çalıştırabilirsin.
 
 ## 🧭 Kullanım
 
@@ -131,6 +133,7 @@ Veri kaybetmemen için:
 - **Kurtarma resimleri hakkında:** 3.024 farklı sıra vardır. Program içinde her deneme yaklaşık 2 saniye sürer ve deneme sayısı sınırlıdır; ancak kasa dosyalarını kopyalayan biri bunları bilgisayar dışında çok daha hızlı deneyebilir. Resimler meraklı göz karşısında korur; asıl koruma şifrendir. Bunu istemiyorsan sorulduğunda **Şimdi değil**'i seç.
 - **Gizli cep şifreli değildir.** Dosyaları gizli bir klasöre taşır; önemli dosyalar için kasayı kullan.
 - Kasaya atılan bir dosyanın aslı normal yolla silinir; özel kurtarma araçları diskten geri getirebilir.
+- Kasadan bir dosya **açıldığında**, normal programların kullanabilmesi için şifresiz bir kopyası gizli bir geçici klasöre çıkarılır. Orada yaptığın değişiklikler birkaç saniye içinde kasaya geri şifrelenir; hiçbir program kopyayı kullanmadığında kopya silinir.
 
 ## 🎵 Müzik hakkında
 
@@ -152,7 +155,3 @@ git clone https://github.com/C-A-Y-L-A-K/CanliMasaustu.git
 [MIT Lisansı](LICENSE) ile yayınlanmıştır.
 
 Kod İngilizcedir; proje yapısı ve çalışma şekli için [İngilizce README](README.md#project-structure)'ye bak. Sürüm geçmişi: [CHANGELOG.md](CHANGELOG.md).
-
----
-
-<div align="center"><sub><a href="https://github.com/C-A-Y-L-A-K">C-A-Y-L-A-K</a> tarafından ❤️ ile yapıldı</sub></div>

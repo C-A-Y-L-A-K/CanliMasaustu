@@ -3,6 +3,22 @@
 All notable changes to Live Desktop (Canlı Masaüstü) are listed here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] — 2026-12-17
+
+### Added
+- **Folders panel: "Add folder" button.** Opens the Windows folder picker; several folders can be added at once. The panel now also opens when the list has a single folder (so folders can be added from it).
+- **Installer.** `LiveDesktop-Setup-2.0.1.exe` installs for the current user (no admin rights), or finds an existing installation (1.x included) and updates it in place: the running copy is closed, files are replaced, files of old versions are removed, and shortcuts, the Apps list entry and "Start with Windows" are updated. The portable zip is still available.
+
+### Fixed
+- **Vault: changes to opened files were lost.** Opening a file or folder from the vault decrypted a temporary copy, but edits made there (an edited document, a new file inside an opened folder) were never saved back, and the copy was deleted when the app closed. Changes are now encrypted back into the vault a few seconds after they happen.
+- **Vault: temporary copies stayed on disk.** A copy is now deleted as soon as no program is using it, instead of staying until the app restarts.
+- **Panels closed when a file was clicked.** Clicking a file in File Explorer, to drag it into the pocket, vault or side strip, could close the panel or hide it behind the Explorer window. Now a click on a file or a drag keeps the panel open and brings it back above Explorer (without taking the keyboard); a click anywhere else, also on an empty spot in Explorer, closes it.
+- **"Show desktop" hid the side strip.** Win+D or the far corner of the taskbar brought a desktop window to the front that covered the desktop widgets. They now stay visible while the desktop is shown and go back below the apps afterwards.
+- **Right-click menus** use the app's theme (dark, rounded, accent highlight) instead of the white Windows menu, and file/folder tiles have a cleaner hover effect (soft highlight instead of a blurry zoom).
+- **Black desktop at startup.** When the app started together with Windows, the video could end up in a desktop layer that Explorer replaced a moment later, leaving the desktop black. The video now shows the normal wallpaper until its first frame, checks its place and fixes it, and falls back to the normal wallpaper if the video cannot be played.
+- **Keyboard focus stuck on the app.** The video wallpaper could become the active window, and closed panels could keep the keyboard, so keys did not reach the app the user switched to. The video can no longer be activated, the side strip no longer takes the keyboard, and closing a panel gives the keyboard back to the previous app.
+- Unpacking the new version over a 1.x folder left both `CanliMasaustu.exe` and `LiveDesktop.exe`, and both could run at once (two tray icons). The new version now closes the old one and removes its exe.
+
 ## [2.0.0] — 2026-12-16
 
 ### Added
@@ -39,6 +55,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 First release: invisible hidden hotspots, hidden pocket, AES‑256 encrypted vault, side strip (pins, to-do, notes, YouTube Music / Spotify), folder shortcuts, Steam/Epic game launcher, video wallpaper, screensaver, themes and a setup wizard.
 
+[2.0.1]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v2.0.1
 [2.0.0]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v2.0.0
 [1.1.1]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v1.1.1
 [1.0.0]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v1.0.0

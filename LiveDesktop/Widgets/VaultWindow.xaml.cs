@@ -421,6 +421,7 @@ namespace LiveDesktop.Widgets
             _closing = true;
             _idleTimer.Stop();
             Vault.Lock();
+            Native.GiveBackFocus(this);
             Animations.PopOut(Panel, _origin, () =>
             {
                 if (!_closing) return;

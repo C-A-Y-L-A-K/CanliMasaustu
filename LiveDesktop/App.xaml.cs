@@ -30,9 +30,12 @@ namespace LiveDesktop
         // and two mouse hooks.
         const string SingleInstanceName = @"Local\CanliMasaustu_TekKopya";
         const string ShowEventName = @"Local\CanliMasaustu_Goster";
+        // The installer sets this to close the running copy properly before updating it (settings and opened vault
+        // files are saved on the way out)
+        const string ExitEventName = @"Local\CanliMasaustu_Kapat";
         System.Threading.Mutex _singleInstance;
-        System.Threading.EventWaitHandle _showEvent;
-        System.Threading.RegisteredWaitHandle _showWait;
+        System.Threading.EventWaitHandle _showEvent, _exitEvent;
+        System.Threading.RegisteredWaitHandle _showWait, _exitWait;
 
         bool IsFirstInstance()
         {
@@ -46,7 +49,28 @@ namespace LiveDesktop
             _showEvent = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, ShowEventName);
             _showWait = System.Threading.ThreadPool.RegisterWaitForSingleObject(_showEvent,
                 (d, t) => Dispatcher.BeginInvoke(new Action(OpenSettings)), null, -1, false);
+            _exitEvent = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, ExitEventName);
+            _exitWait = System.Threading.ThreadPool.RegisterWaitForSingleObject(_exitEvent,
+                (d, t) => Dispatcher.BeginInvoke(new Action(Shutdown)), null, -1, true);
             return true;
+        }
+
+        /// <summary>
+        /// Versions before 2.0 were called CanliMasaustu.exe and did not check for a second copy. When the new version
+        /// was unpacked over an old one, both ran (two tray icons, two videos) and the old exe stayed in the folder.
+        /// </summary>
+        static void RetireOldVersion()
+        {
+            int me = System.Diagnostics.Process.GetCurrentProcess().Id;
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName("CanliMasaustu"))
+                using (p)
+                    try { if (p.Id != me) { p.Kill(); p.WaitForExit(3000); } } catch { }
+            string self = System.Reflection.Assembly.GetExecutingAssembly().Location;
+            foreach (var name in new[] { "CanliMasaustu.exe", "CanliMasaustu.exe.config" })
+            {
+                string old = System.IO.Path.Combine(ProgramFolder, name);
+                try { if (!string.Equals(old, self, StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(old)) System.IO.File.Delete(old); } catch { }
+            }
         }
 
         // ---------- Unexpected errors ----------
@@ -71,7 +95,7 @@ namespace LiveDesktop
             System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (s, a) => { LogError(a.Exception); a.SetObserved(); };
         }
 
-        static void LogError(Exception ex)
+        internal static void LogError(Exception ex)
         {
             if (ex == null) return;
             try
@@ -88,6 +112,7 @@ namespace LiveDesktop
             base.OnStartup(e);
             if (!IsFirstInstance()) { Shutdown(); return; }
             CatchErrors();
+            RetireOldVersion();
             Vault.CleanTemp();
             var saved = Config.Load();
             Lang.Apply(saved.Language);
@@ -398,11 +423,12 @@ namespace LiveDesktop
             if (_showEvent == null) { base.OnExit(e); return; } // second instance: set nothing up, nothing to clean
             Storage.Flush(); // pending setting changes
             if (_showWait != null) _showWait.Unregister(null);
+            if (_exitWait != null) _exitWait.Unregister(null);
             if (_watcher != null) _watcher.Dispose();
             if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
             DesktopClicks.Stop();
             Vault.Lock();
-            Vault.CleanTemp();
+            Vault.CloseOpenCopies(); // saves opened vault files one last time and deletes their temporary copies
             if (_wallpaper != null) Native.RefreshWallpaper();
             base.OnExit(e);
         }

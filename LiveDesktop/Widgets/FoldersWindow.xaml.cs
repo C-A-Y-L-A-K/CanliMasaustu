@@ -22,14 +22,12 @@ namespace LiveDesktop.Widgets
             SourceInitialized += (s, e) => Native.PinToDesktop(this);
             KeyDown += (s, e) => { if (e.Key == Key.Escape) ClosePanel(); };
             Drop += Dropped;
-            DesktopClicks.CloseOnOutsideClick(this, ClosePanel, stayOpenOnFiles: true);
+            DesktopClicks.CloseOnOutsideClick(this, () => { if (!_picking) ClosePanel(); }, stayOpenOnFiles: true);
         }
 
         public void OpenNear(Rect area)
         {
             if (IsVisible && !_closing) { ClosePanel(); return; }
-            // With a single folder, open it directly without the panel
-            if (_folders.Count == 1) { OpenFolder(_folders[0]); return; }
             _closing = false;
             Tag = "free";
             _origin = Animations.PlaceNear(this, area);
@@ -59,11 +57,31 @@ namespace LiveDesktop.Widgets
         void Dropped(object sender, DragEventArgs e)
         {
             var paths = e.Data.GetData(DataFormats.FileDrop) as string[];
-            if (paths == null) return;
-            foreach (var path in paths.Where(Directory.Exists))
+            if (paths != null) AddFolders(paths.Where(Directory.Exists));
+        }
+
+        void AddFolders(IEnumerable<string> paths)
+        {
+            foreach (var path in paths)
                 if (!_folders.Any(k => string.Equals(k, path, StringComparison.OrdinalIgnoreCase))) _folders.Add(path);
             Save();
             Refresh();
+        }
+
+        bool _picking;
+
+        /// <summary>"Add folder": the Windows folder picker (several folders can be chosen at once).</summary>
+        void Add_Click(object s, RoutedEventArgs e)
+        {
+            if (_picking) return;
+            _picking = true;
+            try
+            {
+                AddFolders(FolderPicker.Pick(new System.Windows.Interop.WindowInteropHelper(this).Handle,
+                    Lang.T("Panele eklenecek klasörleri seç", "Choose folders to add to the panel"), true));
+            }
+            finally { _picking = false; }
+            Native.BringToFront(this);
         }
 
         Item Selected { get { return List.SelectedItem as Item; } }
@@ -92,6 +110,7 @@ namespace LiveDesktop.Widgets
         {
             if (!IsVisible || _closing) return;
             _closing = true;
+            Native.GiveBackFocus(this);
             Animations.PopOut(Panel, _origin, () =>
             {
                 if (!_closing) return;

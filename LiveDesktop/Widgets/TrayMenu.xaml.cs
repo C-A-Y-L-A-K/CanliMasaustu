@@ -101,6 +101,7 @@ namespace LiveDesktop.Widgets
         {
             if (_closing) return;
             _closing = true;
+            Native.GiveBackFocus(this);
             Close();
         }
     }

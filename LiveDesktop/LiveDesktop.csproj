@@ -145,6 +145,7 @@
     <Compile Include="Core\AudioSessions.cs" />
     <Compile Include="Core\Config.cs" />
     <Compile Include="Core\DesktopClicks.cs" />
+    <Compile Include="Core\FolderPicker.cs" />
     <Compile Include="Core\Games.cs" />
     <Compile Include="Core\Lang.cs" />
     <Compile Include="Core\Native.cs" />
@@ -153,6 +154,7 @@
     <Compile Include="Core\Storage.cs" />
     <Compile Include="Core\Themes.cs" />
     <Compile Include="Core\Vault.cs" />
+    <Compile Include="Core\VaultOpenCopies.cs" />
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>

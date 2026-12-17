@@ -59,15 +59,17 @@ Plus: animated panels, a themed tray menu, start with Windows, and a clean unins
 
 ## 📥 Install
 
-1. Download the latest `LiveDesktop-vX.Y.Z-win.zip` from [**Releases**](../../releases/latest).
-2. Extract it to any folder (e.g. `Documents\LiveDesktop`).
-3. Run `LiveDesktop.exe`. The **setup wizard** opens on first launch. The app also adds itself to Windows **Settings → Apps**.
+1. Download **`LiveDesktop-Setup-X.Y.Z.exe`** from [**Releases**](../../releases/latest).
+2. Run it and click **Install**. It installs for your user account only (no admin rights) into `%LOCALAPPDATA%\Programs\Live Desktop`, and adds a Start menu shortcut, an optional desktop shortcut and an entry in Windows **Settings → Apps**.
+3. Live Desktop starts and the **setup wizard** opens.
 
 **Requirements:** Windows 10 or 11 · .NET Framework 4.8 (built into Windows) · Microsoft Edge WebView2 Runtime (built into Windows 11; only needed for the music panel).
 
 > The app is not code-signed, so Windows SmartScreen may warn on first launch: **More info → Run anyway**.
 
-**Upgrading from 1.x:** extract the new version into the same folder and run `LiveDesktop.exe` once. Your settings, notes, pocket and vault are kept, and "Start with Windows" switches over to the new exe. You can delete the old `CanliMasaustu.exe` afterwards.
+**Updating:** run the new setup. It finds the installed version (1.x included), closes it, updates it in the same folder and removes files the new version no longer uses. Settings, hidden areas, notes, the pocket and the vault are kept.
+
+**Portable:** each release also has a `LiveDesktop-vX.Y.Z-win.zip`. Extract it to any folder and run `LiveDesktop.exe`.
 
 ## 🧭 Usage
 
@@ -131,6 +133,7 @@ So you do not lose anything:
 - **About the recovery pictures:** there are 3,024 possible sequences. Inside the app every guess takes about 2 seconds and guesses are limited, but someone who copies your vault files could try all of them offline much faster. The pictures protect against casual access; your password is the real protection. If you do not want this trade-off, choose **Not now** when asked.
 - **The hidden pocket is not encrypted.** It moves files into a hidden folder; use the vault for anything important.
 - When a file goes into the vault, the original is deleted the normal way; special recovery tools might still find it on the disk.
+- **Opening** a vault file decrypts a copy into a hidden temporary folder so a normal program can use it. Changes you make there are encrypted back into the vault within seconds, and the copy is deleted once no program is using it.
 
 ## 🎵 About music
 
@@ -157,6 +160,7 @@ LiveDesktop/
 │  ├─ DesktopClicks.cs       Invisible hotspots: a low-level mouse hook on its own thread
 │  ├─ Shape.cs               Rectangle / ellipse / polygon areas, hit testing, overlap checks
 │  ├─ Vault.cs               AES-256 vault, password + recovery-picture key wrapping
+│  ├─ VaultOpenCopies.cs     Opened vault files: changes saved back, temporary copies cleaned up
 │  ├─ Storage.cs             Settings (cached, atomic writes), pins, the pocket folder
 │  ├─ Config.cs              The wizard's choices, start with Windows
 │  ├─ Lang.cs                Turkish / English texts ({c:T ...} in XAML)
@@ -166,6 +170,7 @@ LiveDesktop/
 │  └─ Themes.cs, Animations.cs, Notes.cs
 └─ Widgets/                  Panels: pocket, vault, side strip, music, games, folders,
                              screensaver, setup wizard, area picker, tray menu
+Setup/                       LiveDesktop-Setup.exe — installs or updates (the program files are embedded at build time)
 Uninstaller/                 Uninstall.exe — removes the program and all of its data
 ```
 
@@ -181,7 +186,3 @@ Uninstaller/                 Uninstall.exe — removes the program and all of it
 Released under the [MIT License](LICENSE).
 
 See [CHANGELOG.md](CHANGELOG.md) for the version history.
-
----
-
-<div align="center"><sub>Made with ❤️ by <a href="https://github.com/C-A-Y-L-A-K">C-A-Y-L-A-K</a></sub></div>

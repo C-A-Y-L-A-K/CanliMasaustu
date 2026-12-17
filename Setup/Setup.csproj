@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Live Desktop installer: LiveDesktop-Setup.exe. Installs, or updates an existing installation in place.
+       The program files are packed into the exe at build time (see the BuildPayload target below). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>LiveDesktop-Setup</AssemblyName>
+    <RootNamespace>LiveDesktop.Setup</RootNamespace>
+    <LangVersion>7.3</LangVersion>
+    <ApplicationIcon>..\LiveDesktop\Assets\app.ico</ApplicationIcon>
+    <!-- asInvoker: installs for the current user only, never asks for admin rights -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>Live Desktop - Setup</AssemblyTitle>
+    <Product>Live Desktop</Product>
+    <Company>C-A-Y-L-A-K</Company>
+    <Copyright>Copyright © 2026 C-A-Y-L-A-K</Copyright>
+    <Version>2.0.1</Version>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Windows.Forms" />
+    <Resource Include="..\LiveDesktop\Assets\logo.png" Link="logo.png" />
+    <!-- Only to build them first; nothing is referenced -->
+    <ProjectReference Include="..\LiveDesktop\LiveDesktop.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\Uninstaller\Uninstaller.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <!-- Collects the program files (the same set as the release zip), zips them and embeds the zip as "payload.zip" -->
+  <Target Name="BuildPayload" AfterTargets="ResolveReferences">
+    <PropertyGroup>
+      <AppOut>$(MSBuildThisFileDirectory)..\LiveDesktop\bin\$(Configuration)\</AppOut>
+      <UninstallerOut>$(MSBuildThisFileDirectory)..\Uninstaller\bin\$(Configuration)\net48\</UninstallerOut>
+      <PayloadDir>$(MSBuildThisFileDirectory)$(IntermediateOutputPath)payload\</PayloadDir>
+      <PayloadZip>$(MSBuildThisFileDirectory)$(IntermediateOutputPath)payload.zip</PayloadZip>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(AppOut)LiveDesktop.exe') Or !Exists('$(UninstallerOut)Uninstall.exe')"
+           Text="LiveDesktop.exe / Uninstall.exe not found. Build the whole solution in the same configuration." />
+    <ItemGroup>
+      <PayloadFile Include="$(AppOut)LiveDesktop.exe;$(AppOut)LiveDesktop.exe.config;$(AppOut)Microsoft.Web.WebView2.*.dll" />
+      <PayloadFile Include="$(UninstallerOut)Uninstall.exe;$(UninstallerOut)Uninstall.exe.config" />
+      <PayloadRuntime Include="$(AppOut)runtimes\**\*.*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PayloadDir)" />
+    <Copy SourceFiles="@(PayloadFile)" DestinationFolder="$(PayloadDir)" />
+    <Copy SourceFiles="@(PayloadRuntime)" DestinationFolder="$(PayloadDir)runtimes\%(RecursiveDir)" />
+    <ZipDirectory SourceDirectory="$(PayloadDir)" DestinationFile="$(PayloadZip)" Overwrite="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" />
+    </ItemGroup>
+  </Target>
+</Project>

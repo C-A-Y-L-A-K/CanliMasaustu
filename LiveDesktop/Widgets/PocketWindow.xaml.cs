@@ -47,6 +47,7 @@ namespace LiveDesktop.Widgets
         {
             if (!IsOpen) return;
             _closing = true;
+            Native.GiveBackFocus(this);
             Animations.PopOut(Panel, _origin, () =>
             {
                 if (!_closing) return; // reopened while closing

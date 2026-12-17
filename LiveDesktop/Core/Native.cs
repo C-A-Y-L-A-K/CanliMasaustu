@@ -58,21 +58,50 @@ namespace LiveDesktop.Core
             return found;
         }
 
+        /// <summary>The window the video goes into: the WorkerW behind the icons (Zero while Explorer has not made it yet).</summary>
+        static IntPtr WallpaperLayer()
+        {
+            IntPtr progman = FindWindow("Progman", null);
+            IntPtr host = IconHost();
+            IntPtr workerw = IntPtr.Zero;
+            if (host != IntPtr.Zero && host != progman)
+                workerw = FindWindowEx(IntPtr.Zero, host, "WorkerW", null);
+            if (workerw == IntPtr.Zero && progman != IntPtr.Zero) // Windows 11 24H2+
+                workerw = FindWindowEx(progman, IntPtr.Zero, "WorkerW", null);
+            return workerw;
+        }
+
         public static void PlaceBehindIcons(IntPtr window)
         {
             IntPtr progman = FindWindow("Progman", null);
             SendMessageTimeout(progman, 0x052C, IntPtr.Zero, IntPtr.Zero, 0, 1000, out _); // ask Explorer to create the WorkerW
+            IntPtr workerw = WallpaperLayer();
 
-            IntPtr workerw = IntPtr.Zero;
-            IntPtr host = IconHost();
-            if (host != IntPtr.Zero && host != progman)
-                workerw = FindWindowEx(IntPtr.Zero, host, "WorkerW", null);
-            if (workerw == IntPtr.Zero) // Windows 11 24H2+
-                workerw = FindWindowEx(progman, IntPtr.Zero, "WorkerW", null);
+            // A real child window: it can never become the active window. Otherwise, when Windows looks for a window to
+            // activate (say, an app was closed), it could pick the video, and the keyboard would go to this program.
+            int style = GetWindowLong(window, -16 /* GWL_STYLE */);
+            SetWindowLong(window, -16, (style & ~unchecked((int)0x80000000) /* WS_POPUP */) | 0x40000000 /* WS_CHILD */);
+            SetWindowLong(window, -20, GetWindowLong(window, -20) | 0x08000000 /* WS_EX_NOACTIVATE */ | 0x80 /* WS_EX_TOOLWINDOW */);
 
             SetParent(window, workerw != IntPtr.Zero ? workerw : progman);
             MoveWindow(window, 0, 0, GetSystemMetrics(78), GetSystemMetrics(79), true);
         }
+
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+
+        /// <summary>
+        /// Is the video still where it should be (in the visible wallpaper layer)? Right after sign-in Explorer may
+        /// still be building the desktop when the program starts; the layer it gave us can be replaced or hidden a
+        /// moment later, and the desktop would stay black.
+        /// </summary>
+        public static bool IsBehindIcons(IntPtr window)
+        {
+            IntPtr layer = WallpaperLayer();
+            IntPtr parent = GetAncestor(window, 1 /* GA_PARENT */);
+            return layer != IntPtr.Zero && parent == layer && IsWindowVisible(layer);
+        }
+
+        [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint flags);
 
         /// <summary>Path of the current Windows wallpaper image.</summary>
         public static string WallpaperPath()
@@ -155,13 +184,17 @@ namespace LiveDesktop.Core
             }
             // If Win+D or "minimize all" minimizes the panel, restore it right away
             w.StateChanged += (s, e) => { if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal; };
+            Pinned.Add(w);
+            w.Closed += (s, e) => Pinned.Remove(w);
+            WatchShowDesktop();
             HwndSource.FromHwnd(h).AddHook((IntPtr hwnd, int msg, IntPtr wp, IntPtr lp, ref bool handled) =>
             {
                 // Tag = "free": while a panel is open (e.g. the pocket) it may go above other windows
                 if (msg == 0x46 && !"free".Equals(w.Tag)) // WM_WINDOWPOSCHANGING
                 {
                     var pos = (WINDOWPOS)Marshal.PtrToStructure(lp, typeof(WINDOWPOS));
-                    IntPtr layer = IconHost();
+                    // Normally right above the icons; while "Show desktop" is on, right above the desktop window it raised
+                    IntPtr layer = _shownDesktop != IntPtr.Zero && IsWindow(_shownDesktop) ? _shownDesktop : IconHost();
                     if (layer != IntPtr.Zero)
                     {
                         IntPtr above = GetWindow(layer, 3); // GW_HWNDPREV: the window right above the icon layer
@@ -175,6 +208,40 @@ namespace LiveDesktop.Core
         }
 
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+
+        // ---------- "Show desktop" (Win+D, the far corner of the taskbar) ----------
+        // Windows 11 shows the desktop by bringing a desktop window (WorkerW) to the front, above everything. The
+        // desktop widgets are owned by the icon layer, but that window covers them too, so the side strip vanished.
+        // When a desktop window becomes the active window, the widgets are put right above it; when another app
+        // becomes active again, they go back to their normal place (above the icons, below the apps).
+
+        static readonly System.Collections.Generic.List<Window> Pinned = new System.Collections.Generic.List<Window>();
+        static IntPtr _shownDesktop;
+        delegate void WinEventProc(IntPtr hook, uint ev, IntPtr h, int obj, int child, uint thread, uint time);
+        static WinEventProc _foregroundProc;
+        [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr mod, WinEventProc proc, uint pid, uint tid, uint flags);
+
+        static void WatchShowDesktop()
+        {
+            if (_foregroundProc != null) return;
+            _foregroundProc = (hook, ev, h, obj, child, thread, time) => ForegroundChanged(h);
+            SetWinEventHook(3 /* EVENT_SYSTEM_FOREGROUND */, 3, IntPtr.Zero, _foregroundProc, 0, 0, 0 /* OUTOFCONTEXT */);
+        }
+
+        static void ForegroundChanged(IntPtr h)
+        {
+            if (h == IntPtr.Zero || IsOurWindow(h)) return; // clicking a panel changes nothing
+            var sb = new StringBuilder(32); GetClassName(h, sb, 32);
+            string cls = sb.ToString();
+            IntPtr desktop = cls == "WorkerW" || cls == "Progman" ? h : IntPtr.Zero;
+            if (desktop == _shownDesktop) return;
+            _shownDesktop = desktop;
+            // Ask for a z-order change; the WM_WINDOWPOSCHANGING hook in PinToDesktop puts each widget in place
+            // (An open panel, Tag = "free", is a normal window for the moment and is left where it is.)
+            foreach (var w in Pinned.ToArray())
+                if (w.IsVisible && !"free".Equals(w.Tag))
+                    SetWindowPos(new WindowInteropHelper(w).Handle, IntPtr.Zero /* HWND_TOP */, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 /* NOSIZE|NOMOVE|NOACTIVATE */);
+        }
 
         /// <summary>Sends a desktop window that was brought forward back below the other apps.</summary>
         public static void SendToDesktopLayer(Window w)
@@ -198,11 +265,66 @@ namespace LiveDesktop.Core
         public static void BringToFront(Window w)
         {
             IntPtr h = new WindowInteropHelper(w).Handle;
-            uint front = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero), us = GetCurrentThreadId();
+            IntPtr before = GetForegroundWindow();
+            if (before != h && !IsOurWindow(before)) PreviousForeground[h] = before;
+            uint front = GetWindowThreadProcessId(before, IntPtr.Zero), us = GetCurrentThreadId();
             if (front != us) AttachThreadInput(us, front, true);
             SetForegroundWindow(h);
             w.Activate();
             if (front != us) AttachThreadInput(us, front, false);
+        }
+
+        /// <summary>The app that was active before each panel was brought forward (focus goes back there).</summary>
+        static readonly System.Collections.Generic.Dictionary<IntPtr, IntPtr> PreviousForeground = new System.Collections.Generic.Dictionary<IntPtr, IntPtr>();
+
+        static bool IsOurWindow(IntPtr h)
+        {
+            if (h == IntPtr.Zero) return false;
+            uint pid; GetWindowThreadProcessId(h, out pid);
+            return pid == OurProcess;
+        }
+
+        /// <summary>
+        /// Call before a panel hides. If it still has the keyboard, the keyboard goes back to the app that had it
+        /// before (or to the desktop). Without this, Windows hands the focus to another window of this program, and
+        /// keys typed afterwards (e.g. in a game that did not get the focus) would go nowhere.
+        /// </summary>
+        public static void GiveBackFocus(Window w)
+        {
+            IntPtr h = new WindowInteropHelper(w).Handle;
+            IntPtr previous;
+            if (!PreviousForeground.TryGetValue(h, out previous)) previous = IntPtr.Zero;
+            PreviousForeground.Remove(h);
+            if (h == IntPtr.Zero || GetForegroundWindow() != h) return; // the user already moved on
+            if (previous != IntPtr.Zero && IsWindow(previous) && IsWindowVisible(previous) && !IsOurWindow(previous))
+                SetForegroundWindow(previous);
+            else
+            {
+                IntPtr desktop = IconHost();
+                if (desktop != IntPtr.Zero) SetForegroundWindow(desktop);
+            }
+        }
+
+        /// <summary>
+        /// Puts a window above the other apps WITHOUT taking the keyboard and without making it "always on top"
+        /// (briefly topmost, then back to normal: it stays at the top of the normal windows).
+        /// </summary>
+        public static void RaiseWithoutFocus(Window w)
+        {
+            IntPtr h = new WindowInteropHelper(w).Handle;
+            if (h == IntPtr.Zero) return;
+            const uint flags = 0x0001 | 0x0002 | 0x0010; // NOSIZE | NOMOVE | NOACTIVATE
+            SetWindowPos(h, new IntPtr(-1) /* HWND_TOPMOST */, 0, 0, 0, 0, flags);
+            SetWindowPos(h, new IntPtr(-2) /* HWND_NOTOPMOST */, 0, 0, 0, 0, flags);
+        }
+
+        /// <summary>WS_EX_NOACTIVATE: clicks on the window do not take the keyboard away from the active app.</summary>
+        public static void SetNoActivate(Window w, bool on)
+        {
+            IntPtr h = new WindowInteropHelper(w).Handle;
+            if (h == IntPtr.Zero) return;
+            int ex = GetWindowLong(h, -20);
+            SetWindowLong(h, -20, on ? ex | 0x08000000 : ex & ~0x08000000);
         }
 
         // ---------- File icons ----------

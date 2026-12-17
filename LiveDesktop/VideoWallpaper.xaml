@@ -24,6 +24,6 @@
             </Rectangle.Triggers>
         </Rectangle>
         <MediaElement x:Name="Video" LoadedBehavior="Manual" Stretch="UniformToFill" IsMuted="True"
-                      MediaEnded="Video_Ended"/>
+                      MediaEnded="Video_Ended" MediaOpened="Video_Opened" MediaFailed="Video_Failed"/>
     </Grid>
 </Window>

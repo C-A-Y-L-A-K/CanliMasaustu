@@ -16,7 +16,7 @@ namespace LiveDesktop.Uninstaller
 
         /// <summary>
         /// Normally runs with a window. For testing, the paths can be changed with --data, --temp, --program,
-        /// --desktop, --reg-suffix; --silent uninstalls without a window and writes the result to the --report file.
+        /// --desktop, --start-menu, --reg-suffix; --silent uninstalls without a window and writes the result to the --report file.
         /// </summary>
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -32,6 +32,7 @@ namespace LiveDesktop.Uninstaller
                     case "--temp": u.TempFolder = v; i++; break;
                     case "--program": u.ProgramFolder = v.TrimEnd('\\'); i++; break;
                     case "--desktop": u.Desktop = v; i++; break;
+                    case "--start-menu": u.StartMenu = v; i++; break;
                     case "--reg-suffix": u.RunName += v; u.UninstallKey += v; i++; break;
                     case "--no-self-delete": u.DeleteSelf = false; break;
                     case "--no-kill": u.KillProgram = false; break;

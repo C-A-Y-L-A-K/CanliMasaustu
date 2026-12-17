@@ -373,9 +373,11 @@ namespace LiveDesktop.Widgets
             };
             add.Click += (s, e) =>
             {
-                using (var dlg = new System.Windows.Forms.FolderBrowserDialog { Description = Lang.T("Kısayol paneline eklenecek klasörü seç", "Choose a folder for the shortcut panel") })
-                    if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK && !_c.FolderList.Contains(dlg.SelectedPath, StringComparer.OrdinalIgnoreCase))
-                    { _c.FolderList.Add(dlg.SelectedPath); refresh(); }
+                var picked = FolderPicker.Pick(new System.Windows.Interop.WindowInteropHelper(this).Handle,
+                    Lang.T("Kısayol paneline eklenecek klasörleri seç", "Choose folders for the shortcut panel"), true);
+                foreach (var path in picked)
+                    if (!_c.FolderList.Contains(path, StringComparer.OrdinalIgnoreCase)) _c.FolderList.Add(path);
+                if (picked.Count > 0) refresh();
             };
             refresh();
             root.Children.Add(list);

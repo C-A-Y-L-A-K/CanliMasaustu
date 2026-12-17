@@ -20,6 +20,7 @@ namespace LiveDesktop.Uninstaller
         public string TempFolder = Path.Combine(Path.GetTempPath(), "CanliMasaustu_kasa");
         public string ProgramFolder = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
         public string Desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        public string StartMenu = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
         public string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         public string RunName = "CanliMasaustu";
         public string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CanliMasaustu";
@@ -91,6 +92,7 @@ namespace LiveDesktop.Uninstaller
             Report(Text.T("Windows başlangıç ve Uygulamalar kayıtları siliniyor…", "Removing the startup and Apps list entries…"));
             Try(() => { using (var k = Registry.CurrentUser.OpenSubKey(RunKey, true)) if (k != null && k.GetValue(RunName) != null) k.DeleteValue(RunName); }, Text.T("Başlangıç kaydı", "Startup entry"), left);
             Try(() => Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false), Text.T("Uygulamalar kaydı", "Apps list entry"), left);
+            DeleteShortcuts(left);
 
             Report(Text.T("Ayarlar ve veriler siliniyor (AppData)…", "Deleting settings and data (AppData)…"));
             DeleteFolder(DataFolder, left);
@@ -106,6 +108,16 @@ namespace LiveDesktop.Uninstaller
 
         void CloseProgram()
         {
+            // 2.0.1+ exits properly when asked (it saves opened vault files on the way out); older versions are closed
+            try
+            {
+                using (var e = EventWaitHandle.OpenExisting(@"Local\CanliMasaustu_Kapat"))
+                {
+                    e.Set();
+                    for (int i = 0; i < 40 && Process.GetProcessesByName("LiveDesktop").Length > 0; i++) Thread.Sleep(250);
+                }
+            }
+            catch { }
             foreach (var p in ExeNames.SelectMany(Process.GetProcessesByName))
             {
                 try
@@ -121,6 +133,30 @@ namespace LiveDesktop.Uninstaller
                 finally { p.Dispose(); }
             }
             Thread.Sleep(800); // let the embedded browser (WebView2) processes exit too, so the files are released
+        }
+
+        /// <summary>Start menu / desktop shortcuts that point at the program in this folder (made by the installer or the user).</summary>
+        void DeleteShortcuts(List<string> left)
+        {
+            foreach (var dir in new[] { StartMenu, Desktop })
+            {
+                if (!Directory.Exists(dir)) continue;
+                foreach (var lnk in Directory.GetFiles(dir, "*.lnk"))
+                {
+                    string target;
+                    try
+                    {
+                        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+                        try { target = (string)shell.CreateShortcut(lnk).TargetPath; }
+                        finally { Marshal.FinalReleaseComObject(shell); }
+                    }
+                    catch { continue; }
+                    bool ours = !string.IsNullOrEmpty(target)
+                                && string.Equals(Path.GetDirectoryName(target), ProgramFolder, StringComparison.OrdinalIgnoreCase)
+                                && ExeNames.Any(n => string.Equals(Path.GetFileName(target), n + ".exe", StringComparison.OrdinalIgnoreCase));
+                    if (ours) Try(() => File.Delete(lnk), Path.GetFileName(lnk), left);
+                }
+            }
         }
 
         void MovePocket(List<string> left)

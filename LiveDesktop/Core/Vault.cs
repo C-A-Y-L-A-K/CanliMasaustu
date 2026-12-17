@@ -25,7 +25,7 @@ namespace LiveDesktop.Core
     /// picture sequence. So a forgotten password can be replaced using the pictures, without re-encrypting the
     /// files. Neither the password nor the sequence is stored anywhere.
     /// </summary>
-    static class Vault
+    static partial class Vault
     {
         public static readonly string Folder = Path.Combine(Storage.Folder, "Kasa");
         static readonly string IndexFile = Path.Combine(Folder, "indeks.kasa");
@@ -101,6 +101,7 @@ namespace LiveDesktop.Core
             Lock();
             _encKey = dataKey.Take(32).ToArray();
             _macKey = dataKey.Skip(32).Take(32).ToArray();
+            AdoptLeftovers(); // copies left open when the program last closed: keep saving them into the vault
         }
 
         static byte[] DataKey { get { return _encKey.Concat(_macKey).ToArray(); } }
@@ -266,11 +267,6 @@ namespace LiveDesktop.Core
             _encKey = _macKey = null;
         }
 
-        /// <summary>Deletes decrypted temporary copies that were opened for viewing (on app start/exit).</summary>
-        public static void CleanTemp()
-        {
-            try { if (Directory.Exists(TempFolder)) Directory.Delete(TempFolder, true); } catch { /* a file is still open: next time */ }
-        }
 
         static bool SameBytes(byte[] a, byte[] b)
         {
@@ -359,69 +355,73 @@ namespace LiveDesktop.Core
         /// <summary>Encrypts a file/folder into the vault, then deletes the original.</summary>
         public static void Add(string source)
         {
-            source = source.TrimEnd('\\');
-            bool folder = Directory.Exists(source);
-            var entry = new VaultEntry { Id = Guid.NewGuid().ToString("N"), Name = Path.GetFileName(source), IsFolder = folder };
-
-            string toRead = source, tempZip = null;
-            if (folder)
+            lock (FileLock)
             {
-                tempZip = Path.Combine(Path.GetTempPath(), entry.Id + ".zip");
-                ZipFile.CreateFromDirectory(source, tempZip);
-                toRead = tempZip;
-            }
-            try
-            {
-                using (var i = File.OpenRead(toRead))
-                using (var o = File.Create(PathOf(entry))) Encrypt(i, o);
-            }
-            finally { if (tempZip != null) File.Delete(tempZip); }
+                source = source.TrimEnd('\\');
+                bool folder = Directory.Exists(source);
+                var entry = new VaultEntry { Id = Guid.NewGuid().ToString("N"), Name = Path.GetFileName(source), IsFolder = folder };
 
-            var entries = List();
-            entries.Add(entry);
-            WriteIndex(entries);
+                string toRead = source, tempZip = null;
+                if (folder)
+                {
+                    tempZip = Path.Combine(Path.GetTempPath(), entry.Id + ".zip");
+                    ZipFile.CreateFromDirectory(source, tempZip);
+                    toRead = tempZip;
+                }
+                try
+                {
+                    using (var i = File.OpenRead(toRead))
+                    using (var o = File.Create(PathOf(entry))) Encrypt(i, o);
+                }
+                finally { if (tempZip != null) File.Delete(tempZip); }
 
-            if (folder) Directory.Delete(source, true); else File.Delete(source);
+                var entries = List();
+                entries.Add(entry);
+                WriteIndex(entries);
+
+                if (folder) Directory.Delete(source, true); else File.Delete(source);
+            }
         }
 
         /// <summary>Decrypts an entry into the target folder. remove = true takes it out of the vault.</summary>
         public static string Extract(VaultEntry entry, string targetFolder, bool remove)
         {
-            Directory.CreateDirectory(targetFolder);
-            string target = Storage.UniquePath(targetFolder, entry.Name);
-            string toWrite = entry.IsFolder ? Path.Combine(Path.GetTempPath(), entry.Id + ".zip") : target;
-
-            using (var i = File.OpenRead(PathOf(entry)))
-            using (var o = File.Create(toWrite)) Decrypt(i, o);
-
-            if (entry.IsFolder)
+            lock (FileLock)
             {
-                try { ZipFile.ExtractToDirectory(toWrite, target); }
-                finally { File.Delete(toWrite); }
-            }
+                // Taken out while an opened copy is being edited: save the latest changes first
+                if (remove) SaveOpenCopies(entry.Id);
+                Directory.CreateDirectory(targetFolder);
+                string target = Storage.UniquePath(targetFolder, entry.Name);
+                string toWrite = entry.IsFolder ? Path.Combine(Path.GetTempPath(), entry.Id + ".zip") : target;
 
-            if (remove)
-            {
-                File.Delete(PathOf(entry));
-                WriteIndex(List().Where(o => o.Id != entry.Id).ToList());
+                using (var i = File.OpenRead(PathOf(entry)))
+                using (var o = File.Create(toWrite)) Decrypt(i, o);
+
+                if (entry.IsFolder)
+                {
+                    try { ZipFile.ExtractToDirectory(toWrite, target); }
+                    finally { File.Delete(toWrite); }
+                }
+
+                if (remove)
+                {
+                    File.Delete(PathOf(entry));
+                    WriteIndex(List().Where(o => o.Id != entry.Id).ToList());
+                    ForgetOpenCopies(entry.Id);
+                }
+                return target;
             }
-            return target;
         }
 
         /// <summary>Deletes an entry permanently without decrypting it.</summary>
         public static void Delete(VaultEntry entry)
         {
-            File.Delete(PathOf(entry));
-            WriteIndex(List().Where(o => o.Id != entry.Id).ToList());
-        }
-
-        /// <summary>Decrypts an entry into a temporary folder and opens it (the vault keeps the encrypted copy).</summary>
-        public static void Open(VaultEntry entry)
-        {
-            var dir = Directory.CreateDirectory(Path.Combine(TempFolder, Guid.NewGuid().ToString("N")));
-            dir.Parent.Attributes |= FileAttributes.Hidden;
-            string path = Extract(entry, dir.FullName, false);
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+            lock (FileLock)
+            {
+                File.Delete(PathOf(entry));
+                WriteIndex(List().Where(o => o.Id != entry.Id).ToList());
+                ForgetOpenCopies(entry.Id);
+            }
         }
     }
 }

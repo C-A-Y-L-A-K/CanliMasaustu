@@ -44,7 +44,8 @@ namespace LiveDesktop.Widgets
         public SidePanel()
         {
             InitializeComponent();
-            SourceInitialized += (s, e) => Native.PinToDesktop(this);
+            // The strip never takes the keyboard from the active app; only an open page (notes, to-do) does
+            SourceInitialized += (s, e) => { Native.PinToDesktop(this); Native.SetNoActivate(this, true); };
             KeyDown += (s, e) => { if (e.Key == Key.Escape) { if (_state == State.Music) HideMusic(true); else ClosePanel(); } };
             Drop += Dropped;
             DragEnter += (s, e) => { if (_state != State.Panel) { if (_state == State.Hidden) ShowStrip(); OpenPage(PinsButton); } };
@@ -245,6 +246,7 @@ namespace LiveDesktop.Widgets
             _state = State.Panel;
             _hideTimer.Stop();
             Tag = "free"; // while open it behaves like a normal window (can take keyboard focus)
+            Native.SetNoActivate(this, false);
             Arrange();
             Strip.BeginAnimation(OpacityProperty, null); Strip.Opacity = 1;
             Native.BringToFront(this);
@@ -262,10 +264,12 @@ namespace LiveDesktop.Widgets
             if (_state != State.Panel) return;
             if (_openButton != null) _openButton.IsChecked = false;
             _openButton = null;
+            Native.GiveBackFocus(this);
             Fade(Panel, false, 160, () =>
             {
                 if (_state != State.Panel || _openButton != null) return;
                 _state = State.Strip;
+                Native.SetNoActivate(this, true);
                 Tag = null;
                 Native.SendToDesktopLayer(this); // back below the apps
                 Arrange();
@@ -308,6 +312,7 @@ namespace LiveDesktop.Widgets
             _state = State.Music;
             _hideTimer.Stop();
             MusicButton.IsChecked = true;
+            Native.SetNoActivate(this, false);
             Tag = "free";
             Arrange(); // strip visible + the music panel placed next to it
             Strip.BeginAnimation(OpacityProperty, null); Strip.Opacity = 1;
@@ -322,6 +327,8 @@ namespace LiveDesktop.Widgets
             if (_state != State.Music) return;
             _state = State.Strip;
             if (!stripToo) return;
+            Native.GiveBackFocus(this);
+            Native.SetNoActivate(this, true);
             Tag = null;
             Native.SendToDesktopLayer(this);
             Arrange();

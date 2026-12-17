@@ -45,8 +45,15 @@ namespace LiveDesktop.Core
         [DllImport("user32.dll")] static extern bool PostThreadMessage(uint tid, uint msg, IntPtr w, IntPtr l);
         [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
 
-        /// <summary>Raised on every left/right button press (physical pixels), for the "clicked outside?" checks.</summary>
-        public static event Action<POINT> MouseDown;
+        /// <summary>
+        /// Raised when a left/right button is released: where it was pressed and where it was released (physical pixels).
+        /// Used for the "clicked outside?" checks: deciding at release time tells a click apart from a drag.
+        /// </summary>
+        public static event Action<POINT, POINT> Released;
+
+        /// <summary>Raised when a left/right button is pressed (physical pixels).</summary>
+        public static event Action<POINT> Pressed;
+        static POINT _pressPoint;
 
         static Dispatcher _ui;
         static uint _hookThread;
@@ -97,12 +104,16 @@ namespace LiveDesktop.Core
                 {
                     var m = (MSLLHOOKSTRUCT)Marshal.PtrToStructure(l, typeof(MSLLHOOKSTRUCT));
                     if (msg == 0x0201) { _downPoint = m.pt; _downTime = m.time; _isDown = true; }
+                    _pressPoint = m.pt;
                     var point = m.pt;
-                    if (MouseDown != null)
-                        _ui.BeginInvoke(DispatcherPriority.Input, new Action(() => { if (MouseDown != null) MouseDown(point); }));
+                    if (Pressed != null) _ui.BeginInvoke(DispatcherPriority.Input, new Action(() => { if (Pressed != null) Pressed(point); }));
                 }
-                else if (msg == 0x0202 && _isDown) // left button up
+                else if (msg == 0x0205) // right button up
+                    RaiseReleased(l);
+                else if (msg == 0x0202) // left button up
                 {
+                    RaiseReleased(l);
+                    if (!_isDown) return CallNextHookEx(_hook, code, w, l);
                     _isDown = false;
                     var m = (MSLLHOOKSTRUCT)Marshal.PtrToStructure(l, typeof(MSLLHOOKSTRUCT));
                     if (_hotspotCount > 0 && Math.Abs(m.pt.X - _downPoint.X) <= 5 && Math.Abs(m.pt.Y - _downPoint.Y) <= 5 && m.time - _downTime < 600)
@@ -113,6 +124,14 @@ namespace LiveDesktop.Core
                 }
             }
             return CallNextHookEx(_hook, code, w, l);
+        }
+
+        static void RaiseReleased(IntPtr l)
+        {
+            if (Released == null) return;
+            var m = (MSLLHOOKSTRUCT)Marshal.PtrToStructure(l, typeof(MSLLHOOKSTRUCT));
+            POINT down = _pressPoint, up = m.pt;
+            _ui.BeginInvoke(DispatcherPriority.Input, new Action(() => { if (Released != null) Released(down, up); }));
         }
 
         static Point Ratio(POINT p)
@@ -149,13 +168,25 @@ namespace LiveDesktop.Core
             return pid == OurProcess;
         }
 
-        static bool IsOnDesktop(POINT p)
+        static string RootClassAt(POINT p)
         {
             IntPtr root = GetAncestor(WindowFromPoint(p), 2 /* GA_ROOT */);
             var sb = new StringBuilder(64);
             GetClassName(root, sb, 64);
-            string cls = sb.ToString();
+            return sb.ToString();
+        }
+
+        static bool IsOnDesktop(POINT p)
+        {
+            string cls = RootClassAt(p);
             return cls == "WorkerW" || cls == "Progman";
+        }
+
+        /// <summary>Is the point inside a File Explorer window?</summary>
+        static bool IsInFileExplorer(POINT p)
+        {
+            string cls = RootClassAt(p);
+            return cls == "CabinetWClass" || cls == "ExploreWClass";
         }
 
         /// <summary>Was a desktop icon clicked?</summary>
@@ -203,18 +234,41 @@ namespace LiveDesktop.Core
 
         /// <summary>
         /// Makes a panel close when the user clicks outside it. It stays open for clicks on itself, on the program's
-        /// other windows (menus included), on a hidden hotspot, or (if stayOpenOnFiles) on a file or folder.
+        /// other windows (menus included) and on a hidden hotspot. With stayOpenOnFiles it also stays open while the
+        /// user picks a file to drop into it: a click on a file or folder (desktop icon or File Explorer item), or a
+        /// drag that started outside. Any other click (also an empty spot in File Explorer) closes it.
+        /// The panel is not "always on top": a press in File Explorer brings Explorer forward, so the panel is put
+        /// back above it right after (without taking the keyboard), and stays visible while the file is dragged.
         /// </summary>
+        /// <remarks>
+        /// Decided when the button is RELEASED, not when it is pressed. At the press, Explorer is busy starting a
+        /// possible drag, so asking it what was clicked could fail and the panel would close in the user's face.
+        /// </remarks>
         public static void CloseOnOutsideClick(Window w, Action close, bool stayOpenOnFiles)
         {
-            Action<POINT> listener = p =>
+            Action<POINT, POINT> listener = (down, up) =>
             {
-                if (!w.IsVisible || IsOurs(p) || IsInHotspot(p)) return;
-                if (stayOpenOnFiles && IsFileItem(p)) return;
+                if (!w.IsVisible || IsOurs(down) || IsInHotspot(down)) return;
+                if (stayOpenOnFiles)
+                {
+                    bool dragged = Math.Abs(up.X - down.X) > 4 || Math.Abs(up.Y - down.Y) > 4;
+                    if (dragged || IsFileItem(down)) { Native.RaiseWithoutFocus(w); return; }
+                }
                 close();
             };
-            MouseDown += listener;
-            w.Closed += (s, e) => MouseDown -= listener;
+            Released += listener;
+            w.Closed += (s, e) => Released -= listener;
+            if (!stayOpenOnFiles) return;
+
+            // Pressing in File Explorer brings it forward over the panel; put the panel back on top a moment later
+            var raise = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+            raise.Tick += (s, e) => { raise.Stop(); if (w.IsVisible) Native.RaiseWithoutFocus(w); };
+            Action<POINT> pressed = p =>
+            {
+                if (w.IsVisible && !IsOurs(p) && IsInFileExplorer(p)) { raise.Stop(); raise.Start(); }
+            };
+            Pressed += pressed;
+            w.Closed += (s, e) => { Pressed -= pressed; raise.Stop(); };
         }
     }
 }

@@ -95,6 +95,7 @@ namespace LiveDesktop.Widgets
         {
             if (!IsOpen) return;
             IsOpen = false;
+            Native.GiveBackFocus(this); // it only moves off-screen: it must not keep the keyboard
             Left = -20000;
             if (Dismissed != null) Dismissed();
         }
