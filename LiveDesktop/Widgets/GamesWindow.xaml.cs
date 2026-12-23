@@ -9,34 +9,18 @@ using LiveDesktop.Core;
 namespace LiveDesktop.Widgets
 {
     /// <summary>Panel that shows Steam/Epic games with their cover art and launches them with one click.</summary>
-    public partial class GamesWindow : Window
+    public partial class GamesWindow : PopupPanel
     {
-        Point _origin = new Point(0.5, 1);
-        bool _closing;
-        DateTime _lastClosed;
         List<GameInfo> _games = new List<GameInfo>();
 
-        public GamesWindow()
-        {
-            InitializeComponent();
-            SourceInitialized += (s, e) => Native.PinToDesktop(this);
-            Deactivated += (s, e) => ClosePanel();
-        }
+        // (No files are dropped here, so any click elsewhere closes it.)
+        public GamesWindow() : base(stayOpenOnFiles: false) { InitializeComponent(); }
 
-        public async void OpenNear(Rect area)
+        protected override void OnOpening() { Search.Text = ""; }
+
+        protected override async void OnOpened()
         {
-            if (IsVisible && !_closing) { ClosePanel(); return; }
-            // Clicking the desktop first makes the panel lose focus and start closing; that same click must not reopen it
-            if ((DateTime.Now - _lastClosed).TotalMilliseconds < 400) return;
-            _closing = false;
-            Tag = "free";
-            _origin = Animations.PlaceNear(this, area);
-            Search.Text = "";
-            Show();
-            Native.BringToFront(this);
             Search.Focus();
-            Animations.PopIn(Panel, _origin);
-
             // Rescan on every open (newly installed games show up too); disk reads happen in the background
             Info.Text = Lang.T("taranıyor…", "scanning…");
             _games = await Task.Run(() => Games.Find());
@@ -58,8 +42,7 @@ namespace LiveDesktop.Widgets
 
         void Search_KeyDown(object s, KeyEventArgs e)
         {
-            if (e.Key == Key.Escape) ClosePanel();
-            else if (e.Key == Key.Enter && List.Items.Count > 0) Launch((GameInfo)List.Items[0]); // search + Enter = launch the first match
+            if (e.Key == Key.Enter && List.Items.Count > 0) Launch((GameInfo)List.Items[0]); // search + Enter = launch the first match
         }
 
         void List_Click(object s, MouseButtonEventArgs e)
@@ -72,24 +55,7 @@ namespace LiveDesktop.Widgets
         {
             try { game.Launch(); }
             catch (Exception ex) { MessageBox.Show(ex.Message, Lang.T(game.Name + " başlatılamadı", "Could not start " + game.Name)); return; }
-            ClosePanel();
-        }
-
-        void Close_Click(object s, RoutedEventArgs e) { ClosePanel(); }
-
-        void ClosePanel()
-        {
-            if (!IsVisible || _closing) return;
-            _closing = true;
-            _lastClosed = DateTime.Now;
-            Native.GiveBackFocus(this);
-            Animations.PopOut(Panel, _origin, () =>
-            {
-                if (!_closing) return;
-                _closing = false;
-                Tag = null;
-                Hide();
-            });
+            Dismiss();
         }
     }
 }

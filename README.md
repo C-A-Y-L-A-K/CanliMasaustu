@@ -27,7 +27,7 @@ Leave the PC idle → the screen softly blurs into a clock.
 | | Feature | What it does |
 |---|---|---|
 | 🎯 | **Hidden hotspots** | Pick any spot on your desktop — a rectangle, circle, freehand outline or polygon (e.g. the silhouette of something in your wallpaper). Clicking it opens a panel. Hotspots are **completely invisible**: they never block icons and nothing gives them away. |
-| 🔒 | **Hidden pocket** | Files and folders you drop into it disappear from the desktop; drag them out to take them back. |
+| 🔒 | **Hidden pocket** | Files and folders you drop into it disappear from the desktop; drag them out to take them back. Like the other panels, it can be moved by its title. |
 | 🛡️ | **Encrypted vault** | Stores files encrypted with **AES‑256**; even the file names are encrypted. Locks itself after 5 minutes of inactivity. Forgot the password? Reset it with your **4 recovery pictures**. |
 | 🗂️ | **Side strip** | A thin handle on the screen edge. Hover it and an icon strip slides out: **Pins**, **To-do**, **Notes** and **Music**. Drag it to the right, left or top edge. |
 | 🎵 | **Music** | **YouTube Music** plays inside the panel; **Spotify** is controlled through the Spotify app (play/pause, skip, per-app volume). The wallpaper video's sound is lowered automatically while music plays. |

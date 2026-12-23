@@ -244,11 +244,18 @@ namespace LiveDesktop.Core
         /// Decided when the button is RELEASED, not when it is pressed. At the press, Explorer is busy starting a
         /// possible drag, so asking it what was clicked could fail and the panel would close in the user's face.
         /// </remarks>
-        public static void CloseOnOutsideClick(Window w, Action close, bool stayOpenOnFiles)
+        public static void CloseOnOutsideClick(Window w, Action close, bool stayOpenOnFiles, Func<bool> isOpen = null)
         {
+            if (isOpen == null) isOpen = () => w.IsVisible; // the side strip's window is always visible, so it says itself
+            // Decided at the press: the click that opened the panel (tray menu, hotspot) must not close it again, and a
+            // panel being dragged is no longer under the point where it was pressed.
+            bool pressedOutside = false;
+            Action<POINT> remember = p => pressedOutside = isOpen() && !IsOurs(p) && !IsInHotspot(p);
+            Pressed += remember;
+            w.Closed += (s, e) => Pressed -= remember;
             Action<POINT, POINT> listener = (down, up) =>
             {
-                if (!w.IsVisible || IsOurs(down) || IsInHotspot(down)) return;
+                if (!pressedOutside || !isOpen()) return;
                 if (stayOpenOnFiles)
                 {
                     bool dragged = Math.Abs(up.X - down.X) > 4 || Math.Abs(up.Y - down.Y) > 4;
@@ -262,10 +269,10 @@ namespace LiveDesktop.Core
 
             // Pressing in File Explorer brings it forward over the panel; put the panel back on top a moment later
             var raise = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
-            raise.Tick += (s, e) => { raise.Stop(); if (w.IsVisible) Native.RaiseWithoutFocus(w); };
+            raise.Tick += (s, e) => { raise.Stop(); if (isOpen()) Native.RaiseWithoutFocus(w); };
             Action<POINT> pressed = p =>
             {
-                if (w.IsVisible && !IsOurs(p) && IsInFileExplorer(p)) { raise.Stop(); raise.Start(); }
+                if (isOpen() && !IsOurs(p) && IsInFileExplorer(p)) { raise.Stop(); raise.Start(); }
             };
             Pressed += pressed;
             w.Closed += (s, e) => { Pressed -= pressed; raise.Stop(); };

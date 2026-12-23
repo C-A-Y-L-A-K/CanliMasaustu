@@ -1,0 +1,104 @@
+<w:PopupPanel x:Class="LiveDesktop.Widgets.PagesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:LiveDesktop.Core" xmlns:w="clr-namespace:LiveDesktop.Widgets"
+        Width="360" Height="600" Title="Side panel page">
+    <w:PopupPanel.Resources>
+        <Style x:Key="Box" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource Surface}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Text}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Outline}"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+    </w:PopupPanel.Resources>
+
+    <Border x:Name="Panel" Opacity="0"
+            CornerRadius="14" Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource Outline}" BorderThickness="1">
+        <DockPanel Margin="14,12,14,14">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="28" Height="28" Click="Close_Click">
+                    <TextBlock Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource TextDim}"/>
+                </Button>
+                <TextBlock x:Name="PanelIcon" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{DynamicResource Accent}"
+                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock x:Name="PanelTitle" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Text}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Grid x:Name="Pages">
+                <!-- ===== Pins ===== -->
+                <DockPanel x:Name="PinsPage">
+                    <TextBlock DockPanel.Dock="Bottom" Foreground="{DynamicResource TextFaint}" FontSize="11" TextWrapping="Wrap" Margin="2,8,2,0"
+                               Text="{c:T 'Klasör veya dosya sürükleyip bırak · Tık: aç · Sağ tık: menü', 'Drag and drop folders or files · Click: open · Right-click: menu'}"/>
+                    <Grid>
+                        <TextBlock x:Name="PinsEmpty" Text="{c:T '📌&#x0a;Henüz pin yok.&#x0a;Sık kullandığın klasörleri buraya sürükle.', '📌&#x0a;No pins yet.&#x0a;Drag the folders you use often here.'}"
+                                   Foreground="{DynamicResource TextFaint}" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <ListBox x:Name="PinList" Style="{StaticResource ItemList}" PreviewMouseLeftButtonUp="Pin_Click">
+                            <ListBox.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="{c:T 'Aç', 'Open'}" Click="PinOpen_Click"/>
+                                    <MenuItem Header="{c:T 'Konumu aç', 'Open file location'}" Click="PinLocation_Click"/>
+                                    <Separator/>
+                                    <MenuItem Header="{c:T 'Sola taşı', 'Move left'}" Click="PinLeft_Click"/>
+                                    <MenuItem Header="{c:T 'Sağa taşı', 'Move right'}" Click="PinRight_Click"/>
+                                    <Separator/>
+                                    <MenuItem Header="{c:T 'Pini kaldır', 'Remove pin'}" Click="PinRemove_Click"/>
+                                </ContextMenu>
+                            </ListBox.ContextMenu>
+                        </ListBox>
+                    </Grid>
+                </DockPanel>
+
+                <!-- ===== To-do ===== -->
+                <DockPanel x:Name="TodoPage" Visibility="Collapsed">
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Content="＋" Style="{StaticResource IconButton}" Width="34" Height="32" FontSize="16" Margin="6,0,0,0" Click="TodoAdd_Click"/>
+                        <Grid>
+                            <TextBox x:Name="NewTodo" Style="{StaticResource Box}" KeyDown="NewTodo_KeyDown"/>
+                            <TextBlock x:Name="NewTodoHint" Text="{c:T 'Yeni görev yaz, Enter’a bas…', 'Type a new task, press Enter…'}" Foreground="{DynamicResource TextFaint}"
+                                       Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                    </DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="2,8,2,6">
+                        <Button x:Name="ClearDoneButton" DockPanel.Dock="Right" Content="{c:T 'Tamamlananları temizle', 'Clear completed'}" Style="{StaticResource IconButton}"
+                                Padding="6,2" FontSize="11" Click="ClearDone_Click"/>
+                        <TextBlock x:Name="TodoCount" Foreground="{DynamicResource TextDim}" FontSize="11" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ProgressBar x:Name="TodoProgress" DockPanel.Dock="Top" Height="4" Margin="2,0,2,8" Maximum="1"
+                                 Foreground="{DynamicResource Accent}" Background="{DynamicResource Surface}" BorderThickness="0"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="TodoList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="Row" CornerRadius="8" Padding="8,6" Margin="0,0,0,4" Background="{DynamicResource Surface}">
+                                        <DockPanel>
+                                            <Button x:Name="Delete" DockPanel.Dock="Right" Content="✕" Style="{StaticResource IconButton}" Width="24" Height="24"
+                                                    FontSize="10" Click="TodoDelete_Click" Visibility="Hidden"/>
+                                            <CheckBox IsChecked="{Binding Done, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,8,0" Cursor="Hand"/>
+                                            <TextBlock x:Name="Label" Text="{Binding Text}" Foreground="{DynamicResource Text}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <Trigger SourceName="Row" Property="IsMouseOver" Value="True"><Setter TargetName="Delete" Property="Visibility" Value="Visible"/></Trigger>
+                                        <DataTrigger Binding="{Binding Done}" Value="True">
+                                            <Setter TargetName="Label" Property="TextDecorations" Value="Strikethrough"/>
+                                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextFaint}"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- ===== Notes ===== -->
+                <DockPanel x:Name="NotesPage" Visibility="Collapsed">
+                    <TextBlock x:Name="NotesStatus" DockPanel.Dock="Bottom" Foreground="{DynamicResource TextFaint}" FontSize="11" Margin="2,6,0,0"
+                               Text="{c:T 'Yazdıkların otomatik kaydedilir', 'Your notes are saved automatically'}"/>
+                    <TextBox x:Name="NotesBox" Style="{StaticResource Box}" AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" TextChanged="Notes_Changed"/>
+                </DockPanel>
+            </Grid>
+        </DockPanel>
+    </Border>
+</w:PopupPanel>

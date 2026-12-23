@@ -17,10 +17,9 @@ namespace LiveDesktop.Widgets
     /// The encrypted vault (opened by clicking the creeper). Locks itself when it closes.
     /// If the password is forgotten, it can be reset by picking the 4 recovery pictures in the right order.
     /// </summary>
-    public partial class VaultWindow : Window
+    public partial class VaultWindow : PopupPanel
     {
-        Point _origin = new Point(0.9, 1);
-        bool _closing, _busy;
+        bool _busy;
 
         enum LockMode { Unlock, FirstPassword, NewPassword }
         enum RecoveryMode { Choose, Confirm, Recover }
@@ -50,35 +49,24 @@ namespace LiveDesktop.Widgets
 
         void Activity() { if (_idleTimer.IsEnabled) { _idleTimer.Stop(); _idleTimer.Start(); } }
 
-        public VaultWindow()
+        // Stays open when a file/folder is clicked elsewhere (to drag it in and encrypt it)
+        public VaultWindow() : base(stayOpenOnFiles: true)
         {
             InitializeComponent();
-            SourceInitialized += (s, e) => Native.PinToDesktop(this);
-            // Closes on a click elsewhere, but stays OPEN when a file/folder is clicked (to drag it in and encrypt it).
-            DesktopClicks.CloseOnOutsideClick(this, () => { if (!_busy) ClosePanel(); }, stayOpenOnFiles: true);
             // For safety: locks and closes itself after 5 minutes without any activity.
-            _idleTimer.Tick += (s, e) => { if (!_busy) ClosePanel(); };
+            _idleTimer.Tick += (s, e) => { if (!_busy) Dismiss(); };
             PreviewMouseMove += (s, e) => Activity();
             PreviewKeyDown += (s, e) => Activity();
             DragOver += (s, e) => Activity();
             Drop += Dropped;
             DragOver += (s, e) => { if (!Vault.IsUnlocked || Contents.Visibility != Visibility.Visible) { e.Effects = DragDropEffects.None; e.Handled = true; } };
-            KeyDown += (s, e) => { if (e.Key == Key.Escape && !_busy) ClosePanel(); };
         }
 
-        public void OpenNear(Rect area)
-        {
-            if (IsVisible && !_closing) { ClosePanel(); return; } // second click: close
-            _closing = false;
-            Tag = "free";
-            _origin = Animations.PlaceNear(this, area);
-            ShowLock(Vault.IsSetUp ? LockMode.Unlock : LockMode.FirstPassword);
-            Show();
-            Native.BringToFront(this);
-            _idleTimer.Start();
-            Animations.PopIn(Panel, _origin);
-            Password.Focus();
-        }
+        protected override bool CanClose { get { return !_busy; } }
+        protected override void OnOpening() { ShowLock(Vault.IsSetUp ? LockMode.Unlock : LockMode.FirstPassword); }
+        protected override void OnOpened() { _idleTimer.Start(); Password.Focus(); }
+        protected override void OnDismissed() { _idleTimer.Stop(); Vault.Lock(); }
+        protected override void OnHidden() { List.ItemsSource = null; }
 
         void ShowScreen(FrameworkElement screen)
         {
@@ -411,25 +399,6 @@ namespace LiveDesktop.Widgets
             try { Vault.Delete(record); }
             catch (Exception ex) { MessageBox.Show(ex.Message, Lang.T("Silinemedi", "Could not delete")); }
             Refresh();
-        }
-
-        void Close_Click(object s, RoutedEventArgs e) { ClosePanel(); }
-
-        void ClosePanel()
-        {
-            if (!IsVisible || _closing) return;
-            _closing = true;
-            _idleTimer.Stop();
-            Vault.Lock();
-            Native.GiveBackFocus(this);
-            Animations.PopOut(Panel, _origin, () =>
-            {
-                if (!_closing) return;
-                _closing = false;
-                Tag = null;
-                Hide();
-                List.ItemsSource = null;
-            });
         }
     }
 }

@@ -206,12 +206,12 @@ namespace LiveDesktop
             if (c.Pocket)
             {
                 _pocket = Add(new PocketWindow());
-                if (c.PocketArea != null) DesktopClicks.Add(c.PocketArea, r => _pocket.OpenNear(r));
+                if (c.PocketArea != null) DesktopClicks.Add(c.PocketArea, r => OpenPanel(_pocket, r));
             }
             if (c.Vault)
             {
                 _vault = Add(new VaultWindow());
-                if (c.VaultArea != null) DesktopClicks.Add(c.VaultArea, r => _vault.OpenNear(r));
+                if (c.VaultArea != null) DesktopClicks.Add(c.VaultArea, r => OpenPanel(_vault, r));
             }
             if (c.Games)
             {
@@ -221,8 +221,15 @@ namespace LiveDesktop
             if (c.Folders && c.FolderList.Count > 0)
             {
                 _folders = Add(new FoldersWindow(c.FolderList));
-                if (c.FoldersArea != null) DesktopClicks.Add(c.FoldersArea, r => _folders.OpenNear(r));
+                if (c.FoldersArea != null) DesktopClicks.Add(c.FoldersArea, r => OpenPanel(_folders, r));
             }
+        }
+
+        /// <summary>Opens the pocket, vault or folders panel; an open games panel closes (it would cover the new one).</summary>
+        void OpenPanel(PopupPanel panel, Rect area)
+        {
+            if (_games != null) _games.Dismiss();
+            panel.OpenNear(area);
         }
 
         T Add<T>(T w) where T : Window { _windows.Add(w); return w; }
@@ -253,10 +260,10 @@ namespace LiveDesktop
             m.AddSeparator();
             if (_sidePanel != null) m.AddItem("", Lang.T("Yan şeridi aç", "Open the side strip"), () => _sidePanel.TogglePins());
             if (_sidePanel != null) m.AddItem("", Lang.T("Müzik", "Music"), () => _sidePanel.ToggleMusic());
-            if (_pocket != null) m.AddItem("", Lang.T("Gizli cep", "Hidden pocket"), () => _pocket.OpenNear(TrayArea));
-            if (_vault != null) m.AddItem("", Lang.T("Şifreli kasa", "Encrypted vault"), () => _vault.OpenNear(TrayArea));
+            if (_pocket != null) m.AddItem("", Lang.T("Gizli cep", "Hidden pocket"), () => OpenPanel(_pocket, TrayArea));
+            if (_vault != null) m.AddItem("", Lang.T("Şifreli kasa", "Encrypted vault"), () => OpenPanel(_vault, TrayArea));
             if (_games != null) m.AddItem("", Lang.T("Oyunlar", "Games"), () => _games.OpenNear(TrayArea));
-            if (_folders != null) m.AddItem("", Lang.T("Klasörler", "Folders"), () => _folders.OpenNear(TrayArea));
+            if (_folders != null) m.AddItem("", Lang.T("Klasörler", "Folders"), () => OpenPanel(_folders, TrayArea));
             if (_c.Screensaver) m.AddItem("", Lang.T("Ekran koruyucuyu başlat", "Start the screensaver"), StartScreensaver);
             if (_wallpaper != null)
             {
@@ -396,7 +403,8 @@ namespace LiveDesktop
             rebuild.Tick += (s, a) =>
             {
                 rebuild.Stop();
-                if (_c == null || _settingsOpen) return;
+                if (_c == null) return;
+                if (_settingsOpen) { rebuild.Start(); return; } // try again once the settings window is closed
                 // Windows may send this without Explorer crashing (e.g. a taskbar setting changed); if the desktop
                 // window is the same, do not rebuild the panels (and stop the music) for nothing, just refit the video.
                 if (Native.DesktopHandle == _builtOnDesktop) { if (_wallpaper != null) _wallpaper.Reposition(); }

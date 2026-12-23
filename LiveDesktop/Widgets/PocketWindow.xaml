@@ -1,19 +1,17 @@
-<Window x:Class="LiveDesktop.Widgets.PocketWindow"
+<w:PopupPanel x:Class="LiveDesktop.Widgets.PocketWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:c="clr-namespace:LiveDesktop.Core"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        ResizeMode="NoResize" ShowInTaskbar="False" AllowDrop="True"
-        Width="380" Height="460" Title="Hidden pocket" Visibility="Hidden">
+        xmlns:c="clr-namespace:LiveDesktop.Core" xmlns:w="clr-namespace:LiveDesktop.Widgets"
+        Width="380" Height="460" Title="Hidden pocket">
     <Grid>
         <Border x:Name="Panel" CornerRadius="14" Background="{DynamicResource PanelBg}"
                 BorderBrush="{DynamicResource Outline}" BorderThickness="1">
             <DockPanel Margin="12">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                     <Button DockPanel.Dock="Right" Content="✕" Click="Close_Click" Width="28" Height="28"
-                            Background="Transparent" Foreground="{DynamicResource Text}" BorderThickness="0" Cursor="Hand"/>
+                            Style="{StaticResource IconButton}"/>
                     <Button DockPanel.Dock="Right" Content="📂" Click="OpenFolder_Click" Width="28" Height="28"
-                            Background="Transparent" Foreground="{DynamicResource Text}" BorderThickness="0" Cursor="Hand"/>
+                            Style="{StaticResource IconButton}"/>
                     <StackPanel>
                         <TextBlock Text="{c:T '🔒 Gizli Cep', '🔒 Hidden Pocket'}" Foreground="{DynamicResource Text}" FontSize="16" FontWeight="SemiBold"/>
                         <TextBlock x:Name="Info" Foreground="{DynamicResource TextDim}" FontSize="11"/>
@@ -36,4 +34,4 @@
             </DockPanel>
         </Border>
     </Grid>
-</Window>
+</w:PopupPanel>

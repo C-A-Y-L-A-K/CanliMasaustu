@@ -1,11 +1,9 @@
-<Window x:Class="LiveDesktop.Widgets.VaultWindow"
+<w:PopupPanel x:Class="LiveDesktop.Widgets.VaultWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:c="clr-namespace:LiveDesktop.Core"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        ResizeMode="NoResize" ShowInTaskbar="False" AllowDrop="True"
-        Width="380" Height="480" Title="Vault" Visibility="Hidden">
-    <Window.Resources>
+        xmlns:c="clr-namespace:LiveDesktop.Core" xmlns:w="clr-namespace:LiveDesktop.Widgets"
+        Width="380" Height="480" Title="Vault">
+    <w:PopupPanel.Resources>
         <Style x:Key="LinkButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
@@ -41,7 +39,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-    </Window.Resources>
+    </w:PopupPanel.Resources>
     <Border x:Name="Panel" CornerRadius="14" Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource Outline}" BorderThickness="1">
         <Grid Margin="14">
             <!-- ===== Lock screen (also used to set the first / a new password) ===== -->
@@ -89,9 +87,9 @@
             <DockPanel x:Name="Contents" Visibility="Collapsed">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                     <Button DockPanel.Dock="Right" Content="✕" Click="Close_Click" Width="28" Height="28"
-                            Background="Transparent" Foreground="{DynamicResource Text}" BorderThickness="0" Cursor="Hand"/>
+                            Style="{StaticResource IconButton}"/>
                     <Button DockPanel.Dock="Right" Content="&#xE8B9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Click="ChangePictures_Click" Width="28" Height="28"
-                            Background="Transparent" Foreground="{DynamicResource Text}" BorderThickness="0" Cursor="Hand"
+                            Style="{StaticResource IconButton}"
                             ToolTip="{c:T 'Kurtarma resimlerini değiştir', 'Change recovery pictures'}"/>
                     <StackPanel>
                         <TextBlock Text="{c:T '🔓 Şifreli Kasa', '🔓 Encrypted Vault'}" Foreground="{DynamicResource Text}" FontSize="16" FontWeight="SemiBold"/>
@@ -125,4 +123,4 @@
             </DockPanel>
         </Grid>
     </Border>
-</Window>
+</w:PopupPanel>

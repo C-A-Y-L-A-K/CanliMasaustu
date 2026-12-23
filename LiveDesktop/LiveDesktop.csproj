@@ -99,6 +99,14 @@
     <Compile Include="Widgets\MusicWindow.xaml.cs">
       <DependentUpon>MusicWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Widgets\PopupPanel.cs" />
+    <Page Include="Widgets\PagesWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Widgets\PagesWindow.xaml.cs">
+      <DependentUpon>PagesWindow.xaml</DependentUpon>
+    </Compile>
     <Page Include="Widgets\PocketWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>

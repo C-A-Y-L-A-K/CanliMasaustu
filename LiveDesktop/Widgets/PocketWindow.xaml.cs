@@ -13,49 +13,19 @@ namespace LiveDesktop.Widgets
     /// Closes on a click elsewhere (but stays OPEN when a file/folder is clicked, so it can be dragged in),
     /// with ✕, Esc, or by clicking the hotspot again.
     /// </summary>
-    public partial class PocketWindow : Window
+    public partial class PocketWindow : PopupPanel
     {
         Point _downPoint;
-        bool _dragging, _closing;
-        Point _origin = new Point(0.5, 1);
+        bool _dragging;
 
-        public PocketWindow()
+        public PocketWindow() : base(stayOpenOnFiles: true)
         {
             InitializeComponent();
-            SourceInitialized += (s, e) => Native.PinToDesktop(this);
-            KeyDown += (s, e) => { if (e.Key == Key.Escape) ClosePanel(); };
             Drop += Dropped;
-            DesktopClicks.CloseOnOutsideClick(this, () => { if (!_dragging) ClosePanel(); }, stayOpenOnFiles: true);
         }
 
-        bool IsOpen { get { return IsVisible && !_closing; } }
-
-        /// <summary>Opens next to the area; closes it if already open.</summary>
-        public void OpenNear(Rect area)
-        {
-            if (IsOpen) { ClosePanel(); return; }
-            _closing = false;
-            Tag = "free"; // while open it behaves like a normal window (not locked to the desktop layer)
-            _origin = Animations.PlaceNear(this, area);
-            Refresh();
-            Show();
-            Native.BringToFront(this);
-            Animations.PopIn(Panel, _origin);
-        }
-
-        void ClosePanel()
-        {
-            if (!IsOpen) return;
-            _closing = true;
-            Native.GiveBackFocus(this);
-            Animations.PopOut(Panel, _origin, () =>
-            {
-                if (!_closing) return; // reopened while closing
-                _closing = false;
-                Tag = null;
-                Hide();
-            });
-        }
+        protected override bool CanClose { get { return !_dragging; } }
+        protected override void OnOpening() { Refresh(); }
 
         void Refresh()
         {
@@ -115,6 +85,5 @@ namespace LiveDesktop.Widgets
         }
 
         void OpenFolder_Click(object s, RoutedEventArgs e) { new Item { FilePath = Storage.PocketFolder }.Open(); }
-        void Close_Click(object s, RoutedEventArgs e) { ClosePanel(); }
     }
 }

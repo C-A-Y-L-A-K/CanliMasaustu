@@ -27,7 +27,7 @@ Boşta kal → ekran yumuşakça bulanıklaşıp saate dönüşsün.
 | | Özellik | Ne yapar? |
 |---|---|---|
 | 🎯 | **Gizli alanlar** | Masaüstünde istediğin bir yeri (dikdörtgen, daire, serbest çizim ya da çokgen — ör. duvar kağıdındaki bir şeklin silüeti) seçersin. O alana tıklayınca bir panel açılır. Alanlar **tamamen görünmezdir**: simgeleri engellemez, varlıkları belli olmaz. |
-| 🔒 | **Gizli cep** | İçine bıraktığın dosya ve klasörler masaüstünden kaybolur; dışarı sürükleyerek geri alırsın. |
+| 🔒 | **Gizli cep** | İçine bıraktığın dosya ve klasörler masaüstünden kaybolur; dışarı sürükleyerek geri alırsın. Diğer paneller gibi başlığından tutup taşıyabilirsin. |
 | 🛡️ | **Şifreli kasa** | Dosyaları **AES‑256** ile şifreleyip saklar; dosya adları bile şifrelidir. 5 dakika işlem yapılmazsa kendiliğinden kilitlenir. Şifreyi mi unuttun? **4 kurtarma resminle** yenisini belirle. |
 | 🗂️ | **Yan şerit** | Ekranın kenarında ince bir tutamak. Fareyi götürünce simge şeridi açılır: **Pinler**, **Yapılacaklar**, **Notlar** ve **Müzik**. Sağ, sol ya da üst kenara sürükleyip taşıyabilirsin. |
 | 🎵 | **Müzik** | **YouTube Music** panelin içinde çalar; **Spotify** ise bilgisayardaki Spotify uygulamasını yönetir (oynat/duraklat, şarkı geçişi, uygulamaya özel ses). Müzik çalarken duvar kağıdı videosunun sesi otomatik kısılır. |

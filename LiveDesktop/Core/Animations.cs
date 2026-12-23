@@ -63,6 +63,14 @@ namespace LiveDesktop.Core
             e.BeginAnimation(UIElement.OpacityProperty, fade);
         }
 
+        /// <summary>Appears/disappears in place, starting from the current opacity.</summary>
+        public static void Fade(UIElement e, bool show, double ms, Action done = null)
+        {
+            var a = new DoubleAnimation(show ? 1 : 0, Ms(ms));
+            if (done != null) a.Completed += (s, ev) => done();
+            e.BeginAnimation(UIElement.OpacityProperty, a);
+        }
+
         /// <summary>List items float in from below, one after another.</summary>
         public static void Stagger(ItemsControl list)
         {

@@ -9,33 +9,19 @@ using LiveDesktop.Core;
 namespace LiveDesktop.Widgets
 {
     /// <summary>Quick-access panel with several folders, opened by clicking the folder shortcut hotspot.</summary>
-    public partial class FoldersWindow : Window
+    public partial class FoldersWindow : PopupPanel
     {
         readonly List<string> _folders;
-        Point _origin = new Point(0.5, 1);
-        bool _closing;
 
-        internal FoldersWindow(List<string> folders)
+        internal FoldersWindow(List<string> folders) : base(stayOpenOnFiles: true)
         {
             InitializeComponent();
             _folders = folders;
-            SourceInitialized += (s, e) => Native.PinToDesktop(this);
-            KeyDown += (s, e) => { if (e.Key == Key.Escape) ClosePanel(); };
             Drop += Dropped;
-            DesktopClicks.CloseOnOutsideClick(this, () => { if (!_picking) ClosePanel(); }, stayOpenOnFiles: true);
         }
 
-        public void OpenNear(Rect area)
-        {
-            if (IsVisible && !_closing) { ClosePanel(); return; }
-            _closing = false;
-            Tag = "free";
-            _origin = Animations.PlaceNear(this, area);
-            Refresh();
-            Show();
-            Native.BringToFront(this);
-            Animations.PopIn(Panel, _origin);
-        }
+        protected override bool CanClose { get { return !_picking; } }
+        protected override void OnOpening() { Refresh(); }
 
         void Refresh()
         {
@@ -91,7 +77,7 @@ namespace LiveDesktop.Widgets
             var item = (e.OriginalSource as FrameworkElement)?.DataContext as Item;
             if (item == null) return;
             OpenFolder(item.FilePath);
-            ClosePanel();
+            Dismiss();
         }
 
         void Open_Click(object s, RoutedEventArgs e) { if (Selected != null) OpenFolder(Selected.FilePath); }
@@ -102,22 +88,6 @@ namespace LiveDesktop.Widgets
             _folders.Remove(Selected.FilePath);
             Save();
             Refresh();
-        }
-
-        void Close_Click(object s, RoutedEventArgs e) { ClosePanel(); }
-
-        void ClosePanel()
-        {
-            if (!IsVisible || _closing) return;
-            _closing = true;
-            Native.GiveBackFocus(this);
-            Animations.PopOut(Panel, _origin, () =>
-            {
-                if (!_closing) return;
-                _closing = false;
-                Tag = null;
-                Hide();
-            });
         }
     }
 }

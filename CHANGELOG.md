@@ -3,6 +3,25 @@
 All notable changes to Live Desktop (Canlı Masaüstü) are listed here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.2] — 2026-12-23
+
+### Added
+- **Panels can be dragged.** Hold the title (or any empty part) of the pocket, vault, folders or games panel and move it, e.g. to reach a file behind it. The next time it opens at its usual place again.
+
+### Fixed
+- **Side strip disappeared at random.** "Show desktop" could still cover the strip, because Windows does not always announce that it raised the desktop. The app now follows the real window order, so the strip is back on top of the desktop right away and goes below the apps again afterwards. An open music panel does the same.
+- **Side strip could take the keyboard.** Activating the desktop could hand the keyboard to the hidden strip.
+- **Games panel could not be closed.** If Windows took the focus away while the panel was opening, it stayed on screen and ✕, Esc and clicks outside did nothing. It now closes like the other panels: with ✕, Esc, a click outside, or a second click on the same spot.
+- A panel opened from the tray menu could appear behind the active window.
+- The ✕ of the panels disappeared in a light blue square when the mouse was over it.
+- **Keyboard not given back.** Closing a panel could send the keyboard to the desktop instead of the app that had it before.
+- **Empty panel.** Opening a page while the previous one was still closing left it invisible.
+- **Pinning a file closed the panel.** Dropping a file on the strip opened the pins page and closed it again.
+- The strip no longer vanishes when the mouse comes back while it is fading out, stays for a moment after a page is closed, does not get stuck after an interrupted drag, and returns to its edge if Windows moves it (e.g. after a resolution change).
+
+### Changed
+- The opening, closing and dragging code of the panels is now shared (`PopupPanel`) instead of repeated in each one, and the side strip's pages have their own window.
+
 ## [2.0.1] — 2026-12-17
 
 ### Added
@@ -55,6 +74,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 First release: invisible hidden hotspots, hidden pocket, AES‑256 encrypted vault, side strip (pins, to-do, notes, YouTube Music / Spotify), folder shortcuts, Steam/Epic game launcher, video wallpaper, screensaver, themes and a setup wizard.
 
+[2.0.2]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v2.0.2
 [2.0.1]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v2.0.1
 [2.0.0]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v2.0.0
 [1.1.1]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v1.1.1
