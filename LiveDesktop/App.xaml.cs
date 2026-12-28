@@ -182,6 +182,7 @@ namespace LiveDesktop
             foreach (var w in _windows)
                 try { w.Close(); } catch (InvalidOperationException) { /* the window may already be gone when Explorer exited */ }
             _windows.Clear();
+            bool hadVideo = _wallpaper != null;
             _wallpaper = null; _pocket = null; _sidePanel = null; _vault = null; _games = null; _folders = null;
             Vault.Lock();
             _c = c;
@@ -195,7 +196,9 @@ namespace LiveDesktop
                 _wallpaper.DuckForMusic(MusicWindow.IsPlaying);
                 _wallpaper.Show();
             }
-            else Native.RefreshWallpaper(); // the video was turned off: let Windows redraw its own wallpaper
+            // The video was turned off: let Windows redraw its own wallpaper. (Without a video, e.g. at startup, the
+            // wallpaper is left alone.)
+            else if (hadVideo) Native.RefreshWallpaper();
 
             if (c.SidePanel)
             {

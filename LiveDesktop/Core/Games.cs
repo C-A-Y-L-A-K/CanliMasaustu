@@ -101,33 +101,111 @@ namespace LiveDesktop.Core
         // ---------- Epic Games ----------
         static IEnumerable<GameInfo> Epic()
         {
-            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                @"Epic\EpicGamesLauncher\Data\Manifests");
-            if (!Directory.Exists(folder)) yield break;
-            var json = new JavaScriptSerializer();
-            foreach (var file in Directory.GetFiles(folder, "*.item"))
+            // The rewritten launcher (December 2026) keeps its records in its own data folder; the old one used ProgramData.
+            // Old records can stay behind after the move, so they come second and only count while the game is still there.
+            string data = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Epic Games\EpicGamesLauncher", "AppDataPath", null) as string;
+            if (string.IsNullOrEmpty(data))
+                data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "com.epicgames.eglv2");
+            var catalog = EpicCatalog(data);
+
+            var seen = new HashSet<string>();
+            foreach (var d in EpicInstallations(data).Concat(EpicManifests()))
             {
-                Dictionary<string, object> d;
-                try { d = json.Deserialize<Dictionary<string, object>>(File.ReadAllText(file)); } catch { continue; }
-                Func<string, string> get = k => d.ContainsKey(k) && d[k] != null ? d[k].ToString() : "";
-                if (get("bIsApplication") == "False") continue;
-                string ns = get("CatalogNamespace"), item = get("CatalogItemId"), app = get("AppName");
-                string install = get("InstallLocation");
-                string exe = "";
-                try
-                {
-                    exe = Path.Combine(install, get("LaunchExecutable"));
-                    if (!File.Exists(exe) && Directory.Exists(install))
-                        exe = Directory.GetFiles(install, "*.exe").FirstOrDefault() ?? exe;
-                }
-                catch (Exception) { /* invalid path: show without an icon */ }
+                string app = Text(d, "artifactId") ?? Text(d, "AppName"), dir = Text(d, "dir") ?? Text(d, "InstallLocation");
+                if (app == null || dir == null || !Directory.Exists(dir) || !seen.Add(app)) continue;
+                string ns = Text(d, "namespace") ?? Text(d, "CatalogNamespace"), item = Text(d, "itemId") ?? Text(d, "CatalogItemId");
+                var info = item == null ? null : Child(Child(catalog, item), "item");
+                string cover = EpicCover(data, info);
                 yield return new GameInfo
                 {
-                    Name = get("DisplayName").Length > 0 ? get("DisplayName") : app, Source = "Epic",
+                    Name = Text(d, "DisplayName") ?? Text(info, "title") ?? Path.GetFileName(dir.TrimEnd('\\', '/')), Source = "Epic",
                     Uri = "com.epicgames.launcher://apps/" + ns + "%3A" + item + "%3A" + app + "?action=launch&silent=true",
-                    Icon = File.Exists(exe) ? Native.Icon(exe) : null
+                    Cover = LoadImage(cover),
+                    Icon = EpicIcon(dir, Text(d, "launchExecutable") ?? Text(d, "LaunchExecutable"))
                 };
             }
+        }
+
+        /// <summary>New launcher: a log with one JSON record per line; the last line of an installation is its current state.</summary>
+        static List<Dictionary<string, object>> EpicInstallations(string data)
+        {
+            var last = new Dictionary<string, Dictionary<string, object>>();
+            foreach (var line in (ReadShared(Path.Combine(data, "installations.jsonl")) ?? "").Split('\n'))
+            {
+                var d = Parse(line);
+                string id = Text(d, "installationId");
+                if (id != null) last[id] = d; // (a removal line has no folder, so the game drops out)
+            }
+            // "version" is missing until the first download has finished; Fab assets and add-ons are not games
+            return last.Values.Where(d => Text(d, "version") != null && Text(d, "isFab") != "True" && Text(d, "parentInstallationId") == null).ToList();
+        }
+
+        /// <summary>Old launcher: one .item file per game.</summary>
+        static List<Dictionary<string, object>> EpicManifests()
+        {
+            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                @"Epic\EpicGamesLauncher\Data\Manifests");
+            if (!Directory.Exists(folder)) return new List<Dictionary<string, object>>();
+            return Directory.GetFiles(folder, "*.item").Select(f => Parse(ReadShared(f)))
+                .Where(d => d != null && Text(d, "bIsApplication") != "False").ToList();
+        }
+
+        /// <summary>Names and artwork the new launcher has cached, by catalog item id.</summary>
+        static Dictionary<string, object> EpicCatalog(string data)
+        {
+            return Child(Parse(ReadShared(Path.Combine(data, @"cache\prod\catalog-cache.json"))), "items");
+        }
+
+        // The launcher stores its covers as images\<md5 of the original>.jpg. Portrait first, then the wide one.
+        static string EpicCover(string data, Dictionary<string, object> info)
+        {
+            object list;
+            if (info == null || !info.TryGetValue("keyImages", out list) || !(list is System.Collections.IEnumerable)) return null;
+            var images = ((System.Collections.IEnumerable)list).OfType<Dictionary<string, object>>().ToList();
+            return new[] { "DieselGameBoxTall", "DieselGameBox" }
+                .SelectMany(type => images.Where(i => Text(i, "type") == type && Text(i, "md5") != null))
+                .Select(i => Path.Combine(data, "images", Text(i, "md5") + ".jpg")).FirstOrDefault(File.Exists);
+        }
+
+        static ImageSource EpicIcon(string dir, string launch)
+        {
+            try
+            {
+                string exe = Path.Combine(dir, launch ?? "");
+                if (!File.Exists(exe)) exe = Directory.GetFiles(dir, "*.exe").FirstOrDefault();
+                return exe == null ? null : Native.Icon(exe);
+            }
+            catch (Exception) { return null; } // invalid path or no access: show without an icon
+        }
+
+        static Dictionary<string, object> Parse(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return null;
+            try { return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(json); }
+            catch (Exception) { return null; } // half-written or unknown format
+        }
+
+        static Dictionary<string, object> Child(Dictionary<string, object> d, string key)
+        {
+            object v;
+            return d != null && d.TryGetValue(key, out v) ? v as Dictionary<string, object> : null;
+        }
+
+        static string Text(Dictionary<string, object> d, string key)
+        {
+            object v;
+            return d != null && d.TryGetValue(key, out v) && v != null && v.ToString().Length > 0 ? v.ToString() : null;
+        }
+
+        /// <summary>Reads a file the launcher may be writing to right now, without getting in its way.</summary>
+        static string ReadShared(string path)
+        {
+            try
+            {
+                using (var f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                using (var r = new StreamReader(f)) return r.ReadToEnd();
+            }
+            catch (Exception) { return null; }
         }
 
         static ImageSource LoadImage(string path)

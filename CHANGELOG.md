@@ -3,6 +3,13 @@
 All notable changes to Live Desktop (Canlı Masaüstü) are listed here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.3] — 2026-12-28
+
+### Fixed
+- **Epic games missing from the games panel.** The rewritten Epic Games Launcher (December 2026) keeps its records in a new place, so games installed or moved since then did not show up. The panel now reads the new records as well as the old ones. Games that are still downloading for the first time, and leftover records of removed games, are not listed.
+- **Black desktop at startup, without a video wallpaper.** The app asked Windows to load the wallpaper again each time it started. If the picture had been moved or deleted, that could leave the desktop black. The wallpaper is now left alone unless a video was covering it, and a missing picture is never loaded again.
+- **Epic games now have cover art**, taken from the launcher's own image cache.
+
 ## [2.0.2] — 2026-12-23
 
 ### Added
@@ -74,6 +81,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 First release: invisible hidden hotspots, hidden pocket, AES‑256 encrypted vault, side strip (pins, to-do, notes, YouTube Music / Spotify), folder shortcuts, Steam/Epic game launcher, video wallpaper, screensaver, themes and a setup wizard.
 
+[2.0.3]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v2.0.3
 [2.0.2]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v2.0.2
 [2.0.1]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v2.0.1
 [2.0.0]: https://github.com/C-A-Y-L-A-K/CanliMasaustu/releases/tag/v2.0.0

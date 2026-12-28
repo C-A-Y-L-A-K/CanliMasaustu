@@ -251,13 +251,18 @@ namespace LiveDesktop.Uninstaller
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SystemParametersInfo(uint a, uint b, StringBuilder c, uint d);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SystemParametersInfo(uint a, uint b, string c, uint d);
+        [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr h, IntPtr rect, IntPtr region, uint flags);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string c, string w);
 
         /// <summary>After the video wallpaper is gone, makes Windows redraw its own wallpaper.</summary>
         static void RefreshWallpaper()
         {
             var sb = new StringBuilder(520);
             SystemParametersInfo(0x73, 520, sb, 0);
-            SystemParametersInfo(0x14, 0, sb.ToString(), 0);
+            // If the picture was moved or deleted, Windows shows its own saved copy. Loading the missing file again would
+            // turn the desktop black, so the desktop is only repainted then.
+            if (File.Exists(sb.ToString())) SystemParametersInfo(0x14, 0, sb.ToString(), 0);
+            else RedrawWindow(FindWindow("Progman", null), IntPtr.Zero, IntPtr.Zero, 0x85 /* RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN */);
         }
     }
 }
