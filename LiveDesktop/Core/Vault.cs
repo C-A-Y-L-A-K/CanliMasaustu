@@ -380,6 +380,7 @@ namespace LiveDesktop.Core
                 WriteIndex(entries);
 
                 if (folder) Directory.Delete(source, true); else File.Delete(source);
+                Storage.ProtectWallpaper();
             }
         }
 

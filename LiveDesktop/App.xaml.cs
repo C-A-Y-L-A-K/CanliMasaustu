@@ -155,6 +155,7 @@ namespace LiveDesktop
             _idleCheck.Tick += (s, a) => CheckIdle();
             _idleCheck.Start();
             Apply(Config.Load());
+            Storage.ProtectWallpaper();
         }
 
         /// <summary>Shows the wizard; reopens it in the new language when the user switches language. Null = cancelled.</summary>
@@ -198,7 +199,7 @@ namespace LiveDesktop
             }
             // The video was turned off: let Windows redraw its own wallpaper. (Without a video, e.g. at startup, the
             // wallpaper is left alone.)
-            else if (hadVideo) Native.RefreshWallpaper();
+            else if (hadVideo) WindowsWallpaper.Refresh();
 
             if (c.SidePanel)
             {
@@ -440,7 +441,7 @@ namespace LiveDesktop
             DesktopClicks.Stop();
             Vault.Lock();
             Vault.CloseOpenCopies(); // saves opened vault files one last time and deletes their temporary copies
-            if (_wallpaper != null) Native.RefreshWallpaper();
+            if (_wallpaper != null) WindowsWallpaper.Refresh();
             base.OnExit(e);
         }
     }

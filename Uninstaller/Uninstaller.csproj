@@ -16,6 +16,7 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\LiveDesktop\Core\WindowsWallpaper.cs" Link="WindowsWallpaper.cs" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="Microsoft.VisualBasic" />
     <Resource Include="..\LiveDesktop\Assets\logo.png" Link="logo.png" />

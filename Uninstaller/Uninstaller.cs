@@ -20,6 +20,7 @@ namespace LiveDesktop.Uninstaller
         public string TempFolder = Path.Combine(Path.GetTempPath(), "CanliMasaustu_kasa");
         public string ProgramFolder = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
         public string Desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        public string Pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
         public string StartMenu = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
         public string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         public string RunName = "CanliMasaustu";
@@ -94,6 +95,9 @@ namespace LiveDesktop.Uninstaller
             Try(() => Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false), Text.T("Uygulamalar kaydı", "Apps list entry"), left);
             DeleteShortcuts(left);
 
+            // The wallpaper picture may be in the data folder (or was just moved out of the pocket): keep a copy in Pictures
+            Try(() => LiveDesktop.Core.WindowsWallpaper.Protect(Pictures, Text.T("Duvar Kağıdı", "Wallpaper"), DataFolder), Text.T("Duvar kağıdı", "Wallpaper"), left);
+
             Report(Text.T("Ayarlar ve veriler siliniyor (AppData)…", "Deleting settings and data (AppData)…"));
             DeleteFolder(DataFolder, left);
             DeleteFolder(TempFolder, left);
@@ -102,7 +106,7 @@ namespace LiveDesktop.Uninstaller
             DeleteProgramFiles(left);
 
             Report(Text.T("Duvar kağıdı yenileniyor…", "Refreshing the wallpaper…"));
-            RefreshWallpaper();
+            LiveDesktop.Core.WindowsWallpaper.Refresh();
             return left;
         }
 
@@ -247,22 +251,6 @@ namespace LiveDesktop.Uninstaller
         static void Try(Action work, string name, List<string> left)
         {
             try { work(); } catch { left.Add(name); }
-        }
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SystemParametersInfo(uint a, uint b, StringBuilder c, uint d);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SystemParametersInfo(uint a, uint b, string c, uint d);
-        [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr h, IntPtr rect, IntPtr region, uint flags);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string c, string w);
-
-        /// <summary>After the video wallpaper is gone, makes Windows redraw its own wallpaper.</summary>
-        static void RefreshWallpaper()
-        {
-            var sb = new StringBuilder(520);
-            SystemParametersInfo(0x73, 520, sb, 0);
-            // If the picture was moved or deleted, Windows shows its own saved copy. Loading the missing file again would
-            // turn the desktop black, so the desktop is only repainted then.
-            if (File.Exists(sb.ToString())) SystemParametersInfo(0x14, 0, sb.ToString(), 0);
-            else RedrawWindow(FindWindow("Progman", null), IntPtr.Zero, IntPtr.Zero, 0x85 /* RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN */);
         }
     }
 }

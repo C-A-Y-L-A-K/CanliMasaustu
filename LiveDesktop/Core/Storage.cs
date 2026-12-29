@@ -125,7 +125,21 @@ namespace LiveDesktop.Core
 
             if (Directory.Exists(source)) FileSystem.MoveDirectory(source, target);
             else FileSystem.MoveFile(source, target);
+            ProtectWallpaper();
             return target;
+        }
+
+        /// <summary>
+        /// The wallpaper picture may have been moved, here or outside the program: then a copy is kept in the data
+        /// folder, or the desktop would be black after the next sign-in. Runs in the background.
+        /// </summary>
+        public static void ProtectWallpaper()
+        {
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try { WindowsWallpaper.Protect(Folder, "duvar-kagidi"); }
+                catch (Exception ex) { App.LogError(ex); }
+            });
         }
 
         /// <summary>If the name is taken, finds a free one like "name (2).ext".</summary>

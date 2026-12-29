@@ -76,7 +76,7 @@ namespace LiveDesktop
             App.LogError(new Exception("Video could not be played: " + Video.Source, e.ErrorException));
             Video.Source = null;
             Visibility = Visibility.Hidden;
-            Native.RefreshWallpaper();
+            WindowsWallpaper.Refresh();
         }
 
         double _targetVolume; // the volume the user chose

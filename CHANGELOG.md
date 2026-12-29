@@ -3,11 +3,12 @@
 All notable changes to Live Desktop (Canlı Masaüstü) are listed here.
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [2.0.3] — 2026-12-28
+## [2.0.3] — 2026-12-29
 
 ### Fixed
 - **Epic games missing from the games panel.** The rewritten Epic Games Launcher (December 2026) keeps its records in a new place, so games installed or moved since then did not show up. The panel now reads the new records as well as the old ones. Games that are still downloading for the first time, and leftover records of removed games, are not listed.
 - **Black desktop at startup, without a video wallpaper.** The app asked Windows to load the wallpaper again each time it started. If the picture had been moved or deleted, that could leave the desktop black. The wallpaper is now left alone unless a video was covering it, and a missing picture is never loaded again.
+- **Black desktop after sign-in when the wallpaper picture was moved.** Windows only remembers where the picture is, so moving it (for example into the hidden pocket or the vault) left the desktop black after the next sign-in. The app now notices this, keeps a copy of the picture in its data folder and uses that. The uninstaller does the same with a copy in Pictures. Slideshows, Spotlight and a different picture per monitor are left alone.
 - **Epic games now have cover art**, taken from the launcher's own image cache.
 
 ## [2.0.2] — 2026-12-23

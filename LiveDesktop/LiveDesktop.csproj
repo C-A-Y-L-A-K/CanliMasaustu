@@ -163,6 +163,7 @@
     <Compile Include="Core\Themes.cs" />
     <Compile Include="Core\Vault.cs" />
     <Compile Include="Core\VaultOpenCopies.cs" />
+    <Compile Include="Core\WindowsWallpaper.cs" />
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
